@@ -1,0 +1,10 @@
+# Preserve the bytes of the release package and its checksummed files.
+* -text
+
+# Binary patch data
+*.exe binary
+*.dll binary
+*.fnt binary
+*.gxa binary
+*.zip binary
+*.rtxp binary

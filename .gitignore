@@ -1,0 +1,20 @@
+# Internal working data — deliberately not part of this public repository
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+*.tsv
+*glossary*
+*translation*
+*校对*
+*翻译*
+*工作底稿*
+
+# Local install state, backups and caches
+*.installed.json
+Redguard_UI_CN_backup_*/
+__pycache__/
+*.pyc
+*.log
+Thumbs.db
+.DS_Store

@@ -1,0 +1,29 @@
+﻿Font attribution / modification notice
+=====================================
+
+The Redguard Chinese UI patch embeds rasterized glyphs derived from:
+
+  Ma Shan Zheng Regular
+  The Ma Shan Zheng Project Authors
+  https://github.com/googlefonts/mashanzheng
+  https://fonts.google.com/specimen/Ma+Shan+Zheng
+
+Copyright 2018 The Ma Shan Zheng Project Authors.
+
+Licensed under the SIL Open Font License, Version 1.1.  The full license is
+included in LICENSE_MaShanZheng_OFL.txt.
+
+Modifications:
+- The font was rasterized to the game's custom FNT bitmap format.
+- A subset of characters was selected and each glyph was placed into the
+  game's font palette/ramp; selected menu fonts use a 1px darker outline.
+- These font files are distributed only as part of this game UI localization
+  patch.
+
+The following game font files contain these derived glyphs:
+
+  fonts\REDSEL.FNT
+  fonts\FONTSEL.FNT
+  fonts\FONTNORM.FNT
+  fonts\FONTSELS.FNT
+  fonts\FONTNORS.FNT

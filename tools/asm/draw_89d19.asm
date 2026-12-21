@@ -1,0 +1,5 @@
+BITS 32
+org 0x8a0b8
+mov esi,[ebp-0x2c]
+add esi,0x20
+

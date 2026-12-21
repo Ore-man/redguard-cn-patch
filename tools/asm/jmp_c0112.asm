@@ -1,0 +1,3 @@
+BITS 32
+org 0xC0112
+jmp 0x13DF00
