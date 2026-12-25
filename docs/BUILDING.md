@@ -6,7 +6,7 @@
 
 ## 发布版本
 
-- 版本：UI v1.0（2026-12-16）
+- 版本：UI v1.0（2026-12-16 发布，2026-12-25 术语校对同步修订）
 - 适用：英文 GOG Glide 版 Redguard
 - 发布物：`dist/Redguard_UI_CN_v1.0_20261216.zip`
 - 载荷：`payload/`（修改后的 RGFX、INI、字体、地图）与 `rtx/ENGLISH.RTX.rtxp`
@@ -23,12 +23,13 @@
    重建索引；`tools/make_rtx_rtxp.py` 从原始/最终 RTX 生成并自检
    `ENGLISH.RTX.rtxp` 紧凑差分。安装器在用户机器上应用该差分。
 4. **字体**：`tools/build_ui_fonts.py` 用字符映射重建四个一位字节 UI 字体；
-   `tools/build_rtx_font.py` 用 `new_ids` 映射扩展 `REDSEL.FNT` 到 860 字形。
+   `tools/build_rtx_font.py` 用 `new_ids` 映射扩展 `REDSEL.FNT`（当前版本为 859 字形，
+   字形数与禁用 ID 由字符映射 JSON 的 `N`/`disabled_id` 决定）。
    字形由 Ma Shan Zheng Regular 点阵化，OFL 许可随发布包提供。
 5. **RGFX**：
    - 早期字符串替换（菜单/存档/版本对话框等）→ 已完成该步的中间 RGFX；
    - `tools/patch_rgfx_dbc.py` 安装 2/3 字节 DBCS 解码器、扩大字体对象并
-     重定位字形数组访问；
+     重定位字形数组访问（`--charset` 提供 `N`/`disabled_id`）；
    - `tools/patch_rgfx_glyphcache.py` 将 GX 字形缓存迁入扩大的对象 7，并把
      容量从 0xD48 提到 0x1400。
    早期字符串替换的译文配方不公开；公开的是后续与译文无关的两个补丁工具。

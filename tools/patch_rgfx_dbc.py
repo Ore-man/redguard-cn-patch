@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Patch RGFX.EXE for the expanded 860-glyph REDSEL font and 2/3-byte DBCS.
+"""Patch RGFX.EXE for an expanded REDSEL font and 2/3-byte DBCS.
 
 This low-level patch is translation-agnostic.  It expects the RGFX.EXE stage
 that already contains the earlier UI string patches (the same input used for
@@ -7,13 +7,18 @@ v1.0), and applies the DBCS decoder plus font-size/offset changes.  The
 translation-specific RGFX string replacements are not included in this
 repository.
 
+The glyph count ``N`` and disabled glyph id come from the charset JSON used by
+the font stage (``--charset``).  Without ``--charset`` the v1.0 revision
+defaults (859 glyphs, disabled id 858) are used.  The font object size, stack
+frame and decoder immediate are derived from ``N``/``disabled_id``.
+
 The script uses the small assembly blobs in tools/asm and the function
 boundary list in tools/data/functions.txt.  Requires capstone.
 
 Usage:
     python tools/patch_rgfx_dbc.py INPUT_RGFX.exe OUTPUT_RGFX.exe \
-        [--asm-dir tools/asm] [--functions tools/data/functions.txt] \
-        [--manifest manifest.json]
+        [--charset charset.json] [--asm-dir tools/asm] \
+        [--functions tools/data/functions.txt] [--manifest manifest.json]
 """
 from __future__ import annotations
 
@@ -25,16 +30,15 @@ from pathlib import Path
 import capstone
 import le_parse as le
 
-N = 860
-DISABLED = 859
-SIZE = 0x2F58
-STACK = 0x2F80
-COUNT = N
+# v1.0 revision (2026-12-25) defaults; override with --charset if needed.
+DEFAULT_N = 859
+DEFAULT_DISABLED = 858
 OLD_SIZE = 0xE50
 OLD_STACK = 0xE78
 OLD_COUNT = 0x100
 DECODER = 0x13DF00
 OBJ2_NEW_VSIZE = 0x11E000
+BAKED_DISABLED = 859  # immediate compiled into tools/asm/decoder.bin
 OFFSET_MAP = {
     0x24E: 0x706, 0x250: 0x708,
     0x44E: 0xDBE, 0x450: 0xDC0,
@@ -49,13 +53,32 @@ TARGET_FUNCS = {
 }
 
 
-def patch_exe(data: bytes, asm_dir: Path, functions_path: Path):
+def load_charset(path: Path | None) -> tuple[int, int]:
+    if path is None:
+        return DEFAULT_N, DEFAULT_DISABLED
+    charset = json.loads(path.read_text(encoding="utf-8-sig"))
+    n = int(charset["N"])
+    disabled = int(charset.get("disabled_id", n - 1))
+    if n <= OLD_COUNT:
+        raise SystemExit("charset N must be greater than %d" % OLD_COUNT)
+    if not 0 <= disabled < n:
+        raise SystemExit("charset disabled_id %d is outside 0..%d" % (disabled, n - 1))
+    return n, disabled
+
+
+def patch_exe(data: bytes, asm_dir: Path, functions_path: Path,
+              n: int = DEFAULT_N, disabled: int = DEFAULT_DISABLED):
     data = bytearray(data)
     img = le.LEImage(bytes(data))
     flat, lo, objs, relocs = img.build()
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     md.detail = True
     log = []
+
+    # Each glyph slot grows the font object by 14 bytes beyond the original 256.
+    size = OLD_SIZE + 14 * (n - 256)
+    stack = size + 0x28
+    count = n
 
     def vaddr_to_file(addr, length=1):
         for o in objs:
@@ -123,18 +146,18 @@ def patch_exe(data: bytes, asm_dir: Path, functions_path: Path):
               note or ("disp %#x -> %#x" % (old, new)))
 
     # 1. Stack frame and font-object size in OpenFont, and all clone/copy sizes.
-    patch_immediate(0x28232, OLD_STACK, STACK, "OpenFont stack frame")
-    patch_mem_disp(0x2823b, -OLD_STACK, -STACK, "OpenFont local buffer base")
+    patch_immediate(0x28232, OLD_STACK, stack, "OpenFont stack frame")
+    patch_mem_disp(0x2823b, -OLD_STACK, -stack, "OpenFont local buffer base")
     for a in (0x2825C, 0x28766, 0x28773):
-        patch_immediate(a, OLD_SIZE, SIZE, "font object size")
+        patch_immediate(a, OLD_SIZE, size, "font object size")
     for a in (0x21413, 0x21422, 0x21491, 0x214A0, 0x2150F, 0x2151E, 0x215CE, 0x215DD):
-        patch_immediate(a, OLD_SIZE, SIZE, "startup clone size")
+        patch_immediate(a, OLD_SIZE, size, "startup clone size")
     for a in (0xBDBDB, 0xBDC11, 0xBDC4E, 0xBDC84):
-        patch_immediate(a, OLD_SIZE, SIZE, "font clone size")
+        patch_immediate(a, OLD_SIZE, size, "font clone size")
 
     # 2. Raise the glyph-count clamp.
     for a in (0x28478, 0x28483):
-        patch_immediate(a, OLD_COUNT, COUNT, "glyph count clamp")
+        patch_immediate(a, OLD_COUNT, count, "glyph count clamp")
 
     # 3. Rebase every font glyph-array access.
     funcs = []
@@ -142,10 +165,10 @@ def patch_exe(data: bytes, asm_dir: Path, functions_path: Path):
         p = line.split()
         if len(p) == 2:
             funcs.append((int(p[0], 16), int(p[1], 16)))
-    for entry, size in funcs:
+    for entry, func_size in funcs:
         if entry not in TARGET_FUNCS:
             continue
-        code = bytes(flat[entry - lo:entry - lo + size])
+        code = bytes(flat[entry - lo:entry - lo + func_size])
         for ins in md.disasm(code, entry):
             for op in ins.operands:
                 if op.type == capstone.x86.X86_OP_MEM and op.mem.disp in OFFSET_MAP:
@@ -185,12 +208,18 @@ def patch_exe(data: bytes, asm_dir: Path, functions_path: Path):
     # 6. Install the decoder in the zero-filled tail of the main code object and
     #    extend that object's vsize.  object 2 is the active flat-code segment;
     #    code added to object 3's tail is not reachable in this build.
-    decoder = (asm_dir / "decoder.bin").read_bytes()
+    decoder = bytearray((asm_dir / "decoder.bin").read_bytes())
+    # The decoder's disabled-glyph id is baked in as `mov eax, <id>`.
+    old_disabled_imm = b"\xB8" + BAKED_DISABLED.to_bytes(4, "little")
+    if decoder.count(old_disabled_imm) != 1:
+        raise SystemExit("unexpected decoder disabled-id immediate count")
+    di = decoder.index(old_disabled_imm)
+    decoder[di:di + 5] = b"\xB8" + disabled.to_bytes(4, "little")
     if len(decoder) > 0x13E000 - DECODER:
         raise SystemExit("decoder does not fit")
     if any(read_virtual(DECODER, len(decoder))):
         raise SystemExit("decoder region is not zero-filled")
-    patch(DECODER, decoder, "DBCS decoder")
+    patch(DECODER, bytes(decoder), "DBCS decoder (disabled id %d)" % disabled)
     obj2 = objs[1]
     if obj2["index"] != 2 or obj2["vsize"] != 0x11DE1C:
         raise SystemExit("unexpected object 2 layout: %r" % obj2)
@@ -201,7 +230,8 @@ def patch_exe(data: bytes, asm_dir: Path, functions_path: Path):
     struct.pack_into("<I", data, off, OBJ2_NEW_VSIZE)
     log.append(dict(addr=None, length=0, note="object 2 vsize 0x11de1c -> 0x11e000"))
 
-    summary = dict(N=N, size=SIZE, stack=STACK, decoder=DECODER, patches=len(log), log=log)
+    summary = dict(N=n, disabled=disabled, size=size, stack=stack,
+                   decoder=DECODER, patches=len(log), log=log)
     return bytes(data), summary
 
 
@@ -210,16 +240,19 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("input", type=Path, help="RGFX.EXE with the earlier UI string patches")
     ap.add_argument("output", type=Path, help="output RGFX.EXE")
+    ap.add_argument("--charset", type=Path, help="charset JSON (uses N and disabled_id)")
     ap.add_argument("--asm-dir", type=Path, default=here / "asm")
     ap.add_argument("--functions", type=Path, default=here / "data" / "functions.txt")
     ap.add_argument("--manifest", type=Path)
     args = ap.parse_args()
 
-    data, summary = patch_exe(args.input.read_bytes(), args.asm_dir, args.functions)
+    n, disabled = load_charset(args.charset)
+    data, summary = patch_exe(args.input.read_bytes(), args.asm_dir, args.functions, n, disabled)
     args.output.write_bytes(data)
     if args.manifest:
         args.manifest.write_text(json.dumps(summary, indent=1), encoding="utf-8")
-    print("patched", summary["patches"], "sites; wrote", args.output, len(data))
+    print("patched %d sites (N=%d, disabled=%d); wrote %s (%d bytes)" %
+          (summary["patches"], n, disabled, args.output, len(data)))
 
 
 if __name__ == "__main__":

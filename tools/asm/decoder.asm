@@ -83,6 +83,7 @@ decoder:
     sub eax, 32
     jmp .done
 .disabled:
+    ; tools/patch_rgfx_dbc.py rewrites this immediate to charset disabled_id.
     mov eax, 859
 .done:
     pop edx

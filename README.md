@@ -2,7 +2,7 @@
 
 《The Elder Scrolls Adventures: Redguard》（上古卷轴冒险：红卫）GOG Glide 版的非官方简体中文汉化补丁。
 
-当前版本：**UI v1.0**（2026-12-16）。  
+当前版本：**UI v1.0**（2026-12-16 发布，2026-12-25 术语校对同步修订；包名沿用 `Redguard_UI_CN_v1.0_20261216`）。  
 当前范围：界面、HUD、物品文字、按键显示名与双语地图。  
 对话、影片字幕与书籍正文的完整文本汉化尚未发布。
 
@@ -58,6 +58,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\uninstall_redguard_ui.ps1 
 - 物品名称、物品描述；
 - 双语地图标签：在英文地图上叠加中文地名，保留英文与版权署名。
 
+2026-12-25 术语校对同步修订了界面译名：里克顿、暗精灵、卡吉特、
+精灵神器·卷三、红卫人：英雄与历史、无休同盟、伊萨拉归来。
+发布包文件名与版本号保持 v1.0 不变，详见 [CHANGELOG.md](CHANGELOG.md)。
+
 **不在 v1.0 范围内：**
 
 - 对话正文、影片字幕、书籍正文；
@@ -105,7 +109,7 @@ DBCS 解码器补丁、字形缓存扩容、点阵字体生成和双语地图叠
 
 ## 校验
 
-- v1.0 发布包 SHA-256：`3C1DFB6904984A23ED68A3B5B065EB276C646D9F9AFD5A1FE285BB7C9DE78C6B`
+- v1.0（2026-12-25 同步修订）发布包 SHA-256：`2fb0bb14ad94de2d334de66827c1e5c41bed6197909a60bb435228e310580b59`
 - 原始 `ENGLISH.RTX` SHA-256：`af94a5a70ef5965a7e5d949a767a13c70943b95df1a314baa181c9cc6f35a56c`
 - 补丁载荷、RTX 差分、目标大小等详见 `manifest.json` 与 `SHA256SUMS.txt`。
 

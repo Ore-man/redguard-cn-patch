@@ -9,7 +9,7 @@
     {
       "path": "RGFX.EXE",
       "size": 1899256,
-      "sha256": "48118588d88493c5d09d891cc869eba3a589416c988c3076d5b0a5fd8a07da1a"
+      "sha256": "34bfed6526b851651be592030aee0857979c3025e408fc43cba81a6d24672417"
     },
     {
       "path": "MENU.INI",
@@ -19,32 +19,32 @@
     {
       "path": "KEYS.INI",
       "size": 2778,
-      "sha256": "f3d98e9e645f9e10e302faed20830b85b2263fb3384ec853130b63ab1efe395b"
+      "sha256": "1ff4d2e59383f1668606c4334bc28ba1961a42315e9db15182c9a8e672b02414"
     },
     {
       "path": "fonts/FONTSEL.FNT",
       "size": 75525,
-      "sha256": "e15789dbde0288cb29ce18637dcf4268d056e70579e47777d501ecd2d184d844"
+      "sha256": "2604e51d394c3dd0f8207b9b31a113a73c16b354bd8d35462348ed590f4b3d14"
     },
     {
       "path": "fonts/FONTNORM.FNT",
       "size": 66176,
-      "sha256": "e1724bbd24dae4bdcb23cedf539d74bd112a0759bf87f4fd845411b3ce67fdd7"
+      "sha256": "0ab3727d94076490d13d09a3da88c7fbac63177dc9260ba096d8eac51f01bbeb"
     },
     {
       "path": "fonts/FONTSELS.FNT",
       "size": 35539,
-      "sha256": "da7544a72f74644d68df217ecea0e5dd21d47d3e4bf4922ad23d8357fd753779"
+      "sha256": "620d3fc14600a74c2a11bdd20e9056de52895078f91861c0b87d7dee2793a9c0"
     },
     {
       "path": "fonts/FONTNORS.FNT",
       "size": 23001,
-      "sha256": "48bd53d5cdddb8334329dafa0e7fd437c02951e576ca1af0a9729e2376ad9c6a"
+      "sha256": "e5dac3a1273ec04195b3f63c2993dd76ba93515ad9d6d4a4ed40c4bdb6301ffc"
     },
     {
       "path": "fonts/REDSEL.FNT",
-      "size": 345745,
-      "sha256": "8650b3f95c69d01d138fcf763d165d0292e6d87a43f062ef6e66528dd9d947b4"
+      "size": 345315,
+      "sha256": "39efe1361ae7f591c79581513c79f20f658374219bafe4db13c36a345a83691c"
     },
     {
       "path": "system/MAPMAP.GXA",
@@ -56,13 +56,13 @@
     "path": "ENGLISH.RTX",
     "original_size": 184687877,
     "original_sha256": "af94a5a70ef5965a7e5d949a767a13c70943b95df1a314baa181c9cc6f35a56c",
-    "final_size": 184688982,
-    "final_sha256": "a4305a1e61b26649fa110885d98adc4fce10169cd6e5c3e9f34bbea7a0ce0e85",
+    "final_size": 184689067,
+    "final_sha256": "065fe23cc61888abfa08b9357c8011e527c6a0ff4a09bb2ef81908b324524052",
     "patch": "rtx/ENGLISH.RTX.rtxp",
-    "patch_size": 73427,
-    "patch_sha256": "18ff99496ed4646aa87bfde2778a09dc852db589b6866a37a81d501eea9b3c95",
+    "patch_size": 73447,
+    "patch_sha256": "b3033f99b28de4ba1f17163dedbdefd0f83755cefcb769377e0181a6f1f58871",
     "index_offset": 184629473,
-    "final_index_offset": 184630578,
+    "final_index_offset": 184630663,
     "index_count": 4866
   }
 }
