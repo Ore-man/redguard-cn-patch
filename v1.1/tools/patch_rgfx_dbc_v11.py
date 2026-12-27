@@ -3,8 +3,10 @@
 
 This low-level patch is translation-agnostic.  It expects the RGFX.EXE stage
 that already contains the earlier UI string patches (the same input used for
-v1.0), and applies the DBCS decoder plus font-size/offset changes.  The
-translation-specific RGFX string replacements are not included in this
+v1.0), and applies the DBCS decoder plus font-size/offset changes.  It also
+stubs the two INI-reading filters that otherwise drop every byte below 0x20,
+which would erase the v1.1 three-byte subtitle codes before they are rendered.
+The translation-specific RGFX string replacements are not included in this
 repository.
 
 The glyph count ``N`` and disabled glyph id come from the charset JSON used by
@@ -39,6 +41,10 @@ OLD_SIZE = 0xE50
 OLD_STACK = 0xE78
 OLD_COUNT = 0x100
 DECODER = 0x13DF00
+# The decoder occupies 0x13DF00..0x13DFAB.  The remaining 84 bytes in the
+# extended object-2 tail hold three small stubs for the INI control-code fix.
+INI_CONTROL_STUB = 0x13DFAC
+INI_CONTROL_STUB_END = 0x13E000
 OBJ2_NEW_VSIZE = 0x11E000
 BAKED_DISABLED = 859  # immediate compiled into tools/asm/decoder.bin
 OFFSET_MAP_859 = {
@@ -67,6 +73,79 @@ def make_offset_map(n: int) -> dict[int, int]:
             raise SystemExit("unexpected reference offset group")
         out[old] = old + steps * delta
     return out
+
+
+def _jmp_rel32(at: int, target: int) -> bytes:
+    """Encode an x86 E9 rel32 jump placed at ``at`` to ``target``."""
+    return b"\xE9" + struct.pack("<i", target - (at + 5))
+
+
+def _ini_control_stubs() -> tuple[bytes, bytes, bytes]:
+    """Build the three INI control-byte preservation stubs from their prefixes.
+
+    The prefixes contain validated short branches; the two trailing jumps are
+    emitted from the actual stub addresses so their rel32 displacements cannot
+    drift.  All three stubs together exactly fill the decoder's 84-byte tail.
+    """
+    # 0x43ffc character normalizer.  Allow v1.1 lead bytes 01..08 and
+    # continuation bytes 0e..1f, plus all printable values >=22; continue to
+    # drop 09..0d (whitespace controls), 20 (space) and 21 ('!').
+    norm = bytes.fromhex(
+        "8b45f0"        # mov eax,[ebp-0x10]
+        "83f822"        # cmp eax,0x22
+        "7314"          # jae allow (stub+28)
+        "83f808"        # cmp eax,8
+        "760f"          # jbe allow
+        "83f80e"        # cmp eax,0x0e
+        "7205"          # jb skip (stub+23)
+        "83f81f"        # cmp eax,0x1f
+        "7605"          # jbe allow
+    )
+    if len(norm) != 23:
+        raise SystemExit("bad normalization stub prefix")
+    norm += _jmp_rel32(INI_CONTROL_STUB + len(norm), 0x44266)       # skip char
+    norm += _jmp_rel32(INI_CONTROL_STUB + len(norm), 0x441C7)       # keep char
+    if len(norm) != 33:
+        raise SystemExit("bad normalization stub length")
+
+    # 0x44556 default line reader.  Its original cutoff was byte < 0x21, which
+    # also dropped spaces; keep exactly that behaviour for 09..0d and 20, while
+    # admitting the DBCS lead/continuation bytes.
+    default = bytes.fromhex(
+        "0fb610"        # movzx edx,[eax]
+        "83fa20"        # cmp edx,0x20
+        "740f"          # je stop (stub+23)
+        "83fa09"        # cmp edx,9
+        "7205"          # jb allow (stub+18)
+        "83fa0d"        # cmp edx,0x0d
+        "7605"          # jbe stop
+    )
+    if len(default) != 18:
+        raise SystemExit("bad default line-reader stub prefix")
+    default += _jmp_rel32(INI_CONTROL_STUB + 33 + len(default), 0x44673)  # keep
+    default += _jmp_rel32(INI_CONTROL_STUB + 33 + len(default), 0x44686)  # stop
+    if len(default) != 28:
+        raise SystemExit("bad default line-reader stub length")
+
+    # 0x44556 continuation/inside-value reader.  Its original cutoff was byte
+    # < 0x20; spaces were already copied there, so only 09..0d are still cut.
+    special = bytes.fromhex(
+        "0fb610"        # movzx edx,[eax]
+        "83fa09"        # cmp edx,9
+        "7205"          # jb allow (stub+13)
+        "83fa0d"        # cmp edx,0x0d
+        "7605"          # jbe stop (stub+18)
+    )
+    if len(special) != 13:
+        raise SystemExit("bad continuation line-reader stub prefix")
+    special += _jmp_rel32(INI_CONTROL_STUB + 61 + len(special), 0x4463F)  # keep
+    special += _jmp_rel32(INI_CONTROL_STUB + 61 + len(special), 0x44652)  # stop
+    if len(special) != 23:
+        raise SystemExit("bad continuation line-reader stub length")
+
+    return norm, default, special
+
+
 TARGET_FUNCS = {
     0x2822A, 0x2886B, 0x89D19, 0x8A1A8, 0x9AD6E,
     0xAF007, 0xAF17A, 0xBD918, 0xBDE12, 0xBFBBF, 0xBFF0F,
@@ -252,8 +331,46 @@ def patch_exe(data: bytes, asm_dir: Path, functions_path: Path,
     struct.pack_into("<I", data, off, OBJ2_NEW_VSIZE)
     log.append(dict(addr=None, length=0, note="object 2 vsize 0x11de1c -> 0x11e000"))
 
+    # 7. Preserve the bytes used by the v1.1 three-byte DBCS through MENU.INI.
+    #    Two independent readers normalize/truncate bytes below 0x20:
+    #      0x43ffc  normalizes every INI line (drops <= 0x21, lowercases ASCII);
+    #      0x44556  returns a key/value line (stops at < 0x21 or < 0x20).
+    #    The English menu never noticed because its text is printable ASCII.
+    #    Redirect those checks to stubs that admit the codec's 01..08 lead and
+    #    0e..1f continuation bytes while keeping whitespace controls filtered.
+    if len(decoder) != INI_CONTROL_STUB - DECODER:
+        raise SystemExit("decoder length no longer leaves room for the INI stubs")
+    norm_stub, default_stub, special_stub = _ini_control_stubs()
+    ini_stubs = norm_stub + default_stub + special_stub
+    if len(ini_stubs) != INI_CONTROL_STUB_END - INI_CONTROL_STUB:
+        raise SystemExit("INI control stubs do not fill the object tail")
+    if any(read_virtual(INI_CONTROL_STUB, len(ini_stubs))):
+        raise SystemExit("INI control stub region is not zero-filled")
+
+    default_stub_addr = INI_CONTROL_STUB + len(norm_stub)
+    special_stub_addr = default_stub_addr + len(default_stub)
+    ini_sites = [
+        (0x441BD, bytes.fromhex("837df0210f8e9f000000"), 10,
+         _jmp_rel32(0x441BD, INI_CONTROL_STUB).ljust(10, b"\x90"),
+         "INI normalizer -> DBCS control-byte stub"),
+        (0x4466E, bytes.fromhex("8038217213"), 5,
+         _jmp_rel32(0x4466E, default_stub_addr),
+         "INI default line reader -> DBCS control-byte stub"),
+        (0x4463A, bytes.fromhex("8038207213"), 5,
+         _jmp_rel32(0x4463A, special_stub_addr),
+         "INI continuation line reader -> DBCS control-byte stub"),
+    ]
+    for addr, expected, length, replacement, note in ini_sites:
+        if read_virtual(addr, length) != expected:
+            raise SystemExit("unexpected INI filter instruction at %#x" % addr)
+        patch(addr, replacement, note)
+    patch(INI_CONTROL_STUB, ini_stubs,
+          "INI control-byte preservation stubs (norm/default/special)")
+
     summary = dict(N=n, disabled=disabled, size=size, stack=stack,
-                   decoder=DECODER, patches=len(log), log=log)
+                   decoder=DECODER, patches=len(log),
+                   ini_control_stub=hex(INI_CONTROL_STUB),
+                   ini_control_stub_bytes=len(ini_stubs), log=log)
     return bytes(data), summary
 
 

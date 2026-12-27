@@ -13,21 +13,21 @@ from _workspace import BUILD, FONT_DIR, OUT, UI
 
 SRC = BUILD / "release_src"
 RELEASE_ROOT = BUILD / "release"
-PACKAGE_NAME = "Redguard_CN_v1.1_20261226"
+PACKAGE_NAME = "Redguard_CN_v1.1_20261228"
 PKG = RELEASE_ROOT / PACKAGE_NAME
 ZIP_PATH = RELEASE_ROOT / (PACKAGE_NAME + ".zip")
 VERSION = "1.1"
-RELEASE_DATE = "2026-12-26"
+RELEASE_DATE = "2026-12-28"
 GAME_NAME = "The Elder Scrolls Adventures: Redguard (GOG Glide)"
 FONT_OFL = FONT_DIR / "MaShanZheng.OFL.txt"
 ORIGINAL_RTX = UI / "backup" / "before_rtx_ui" / "ENGLISH.RTX"
 FINAL_RTX = OUT / "ENGLISH_v1.1.RTX"
 RTX_PATCH = OUT / "ENGLISH.RTX.rtxp"
 RTX_SUMMARY = OUT / "ENGLISH.RTX.rtxp.summary.json"
-
-# WIP snapshot note: the historical package built by this script used
-# out/RGFX_v1.1_final.EXE, whose font-array layout is known to be wrong.
-# Rebuild and revalidate that stage before publishing any package from here.
+FINAL_RGFX = OUT / "RGFX_v1.1_final_20261228.EXE"
+EXPECTED_FINAL_RGFX_SHA256 = (
+    "bdeb8423c2ea1d1d947f7649def96c96f7b371d32632da81936ec8c4e9239633"
+)
 
 
 def sha256_file(path: Path) -> str:
@@ -71,9 +71,12 @@ def main():
     PKG.mkdir(parents=True)
     RELEASE_ROOT.mkdir(parents=True, exist_ok=True)
 
+    if sha256_file(FINAL_RGFX) != EXPECTED_FINAL_RGFX_SHA256:
+        raise SystemExit("final RGFX hash mismatch: refusing to package")
+
     final_fonts = UI / "final_assets" / "fonts"
     payload_map = {
-        "RGFX.EXE": OUT / "RGFX_v1.1_final.EXE",
+        "RGFX.EXE": FINAL_RGFX,
         "MENU.INI": OUT / "MENU_v1.1.INI",
         "KEYS.INI": UI / "final_assets" / "KEYS.INI",
         "fonts/FONTSEL.FNT": final_fonts / "FONTSEL.FNT",

@@ -1,11 +1,13 @@
 # v1.1 构建与输入说明
 
-本分支是**源码快照**，不是一键可构建的发布仓库。原版游戏文件、v1.0 私有工作区、
-译文/校对数据和字体文件都不在仓库中。以下说明脚本的真实依赖和作者当时的构建顺序，
-供后续维护者在自己的私有工作区中复现。
+本分支是**源码与文档快照**，不是一键可构建的完整发行仓库。原版游戏文件、v1.0 私有
+工作区、译文/校对数据和字体文件都不在仓库中。以下说明脚本的真实依赖和作者当时的
+构建顺序，供后续维护者在自己的私有工作区中复现。
 
-> 历史发布构建仍使用存在字体数组布局错误的 `RGFX_v1.1_final.EXE`。在字幕问题
-> 解决并重新验证前，`v1.1/tools/build_release_v11.py` **不能用于发布**。
+> 2026-12-28：字体数组布局修复与 MENU 控制字节读取修复均已集成。修正后的完整流水线
+> 在作者工作区重建出的最终 RGFX SHA-256 为
+> `bdeb8423c2ea1d1d947f7649def96c96f7b371d32632da81936ec8c4e9239633`；
+> `build_release_v11.py` 会校验该哈希后才允许打包。验证结果见 [../STATUS.md](../STATUS.md)。
 
 ## 1. 运行环境与依赖
 
@@ -43,7 +45,7 @@
 | `Redguard_文本汉化_工作区/03_translation_draft/third_pass/final/book_documents_third.json` | `build_full_charset.py` 会读取；v1.1 的字符集只为显示文本收集字符，不把书籍贴图正文纳入 RTX |
 | `Redguard_文本汉化_工作区/01_text_inventory/rtx_entries.json` | RTX 原始条目的类型/长度清单 |
 | `Redguard/fonts_test/candidates/MaShanZheng-Regular.ttf` 与 `MaShanZheng.OFL.txt` | 点阵字体光栅化源字体与许可文本 |
-| 原始 `RGFX.EXE`（已含 v1.0 界面字符串补丁的中间态） | `patch_rgfx_dbc_v11.py` 的输入。公开仓库中的 v1.0 payload 与作者当时的私有中间态不完全相同，直接拿它运行可能被脚本的前置字节校验拒绝 |
+| 原始 `RGFX.EXE`（已含 v1.0 界面字符串补丁的中间态） | `patch_rgfx_dbc_v11.py` 的输入。2026-12-28 最终构建在作者工作区使用 `backup/before_rtx_ui/RGFX.EXE`（SHA-256 `123b3241ad891ca60246f02fd08674ea7a2af0b7c336dceddc6c1d1707f3c222`）；公开仓库中的 v1.0 payload 与这个私有中间态不完全相同，直接拿它运行可能被前置字节校验拒绝 |
 | 合法拥有的原版游戏文件 | 运行测试用；仓库不提供游戏或 DOSBox Debugger |
 
 这些私有输入包含完整译文或受版权保护的游戏资源，按项目原则不提交。生成的
@@ -133,9 +135,9 @@ python v1.1\tools\validate_rtx_v11.py
 
 ### 4.5 RGFX（顺序敏感）
 
-使用**修正后的** `patch_rgfx_dbc_v11.py`。历史上生成 `75125543…` 的构建用了带
-off-by-one 的旧脚本；现在重建应得到修正后的布局，但需要重新运行测试确认。
-典型调用：
+使用**修正后的** `patch_rgfx_dbc_v11.py`。它同时修正字体数组布局、安装 3 字节解码器，
+并写入 MENU 控制字节保留桩。历史上生成 `75125543…` 的构建用了带 off-by-one 的旧
+脚本；现在重建得到的是经过运行验证的最终版本。典型调用：
 
 ```powershell
 python v1.1\tools\patch_rgfx_dbc_v11.py <V10_UI_RGFX.EXE> <out>\RGFX_dbc_v1.1.EXE `
@@ -148,30 +150,35 @@ python v1.1\tools\patch_rgfx_glyphcache_v11.py <out>\RGFX_dbc_v1.1.EXE `
     <out>\RGFX_cache_v1.1.EXE --manifest <out>\RGFX_cache_v1.1_manifest.json
 
 python v1.1\tools\finalize_rgfx_openfont_v11.py <out>\RGFX_cache_v1.1.EXE `
-    <out>\RGFX_v1.1_final.EXE --manifest <out>\RGFX_v1.1_final_manifest.json
+    <out>\RGFX_v1.1_final_20261228.EXE --manifest <out>\RGFX_v1.1_final_20261228_manifest.json
 ```
 
 各阶段作用：
 
-1. `patch_rgfx_dbc_v11.py`：按字符集 N/disabled_id 写入 93 处补丁；在 `0x13DF00` 放入
-   3 字节解码器，把 `0xC0112` 改为跳转；扩大字体对象与克隆大小，调整相关位移表。
+1. `patch_rgfx_dbc_v11.py`：按字符集 N/disabled_id 写入 97 处补丁；在 `0x13DF00` 放入
+   172 字节的 3 字节解码器，把 `0xC0112` 改为跳转；扩大字体对象与克隆大小，调整相关
+   位移表；在对象 2 扩展尾部的 `0x13DFAC..0x13DFFF` 写入三个共 84 字节的 INI 控制
+   字节保留桩，并重定向 `0x441BD`、`0x4466E`、`0x4463A` 三个丢弃点。
 2. `patch_rgfx_glyphcache_v11.py`：把字形缓存从对象 6 的 3,400 项数组迁到对象 7 的
    `0x2000` 项缓存，重映射 194 处 LE fixup，并把容量比较立即数 `0xD48` 改为 `0x2000`；
    对象 7 vsize 扩为 `0x110000`。
 3. `finalize_rgfx_openfont_v11.py`：把 OpenFont 栈帧改回 `0xE78`，把约 35 KB 的临时字体
    构造缓冲从栈移到对象 7 保留区（固定地址 `0x4F0000`），以避免大字体撑破 DOS4GW 栈。
 
-历史构建（旧脚本）的三个阶段哈希：
+历史构建（旧脚本）的三个阶段哈希，以及修正后的最终哈希：
 
 ```text
 DBC 后       f071f9100fdbcfcf2b6cbf4d2ea31aa86639a775c8aaa0d4c9bb55a22c56d7d3
 缓存扩容后   509fac3651b13f2e3d59798422a6e9510af1b9707dd3bafbf42924c64cf8547c
-finalizer后  751255434db66589aa7db463d6eefa032322aafed9fe2699848b49a71da21d02
+finalizer后  751255434db66589aa7db463d6eefa032322aafed9fe2699848b49a71da21d02  # 历史错误版
+仅字体布局候选（热修） 06aae135e713affa55f5820554788dce7b2a86b07916c54a54000dc007dd5394
+修正流水线最终输出     bdeb8423c2ea1d1d947f7649def96c96f7b371d32632da81936ec8c4e9239633
 ```
 
-最后一个是已知有字体数组布局错误的历史 final。用修正脚本重建后的输出不保证等于这些
-历史哈希，需按 [FONT_LAYOUT_FIX.md](FONT_LAYOUT_FIX.md) 与
-[DEBUGGING.md](DEBUGGING.md) 重新验证。
+2026-12-28 在作者工作区从输入 `123b3241…c222` 依次运行上述三个阶段，输出哈希与
+`bdeb8423…` 一致；相对于仅字体布局候选 `06aae135…`，最终版恰好多出 104 个字节改动
+（三个跳转共 20 字节，84 字节桩区），全部属于 [SUBTITLE_FIX.md](SUBTITLE_FIX.md)。
+字体数组布局的计算和测试见 [FONT_LAYOUT_FIX.md](FONT_LAYOUT_FIX.md)。
 
 ### 4.6 标题与地图
 
@@ -187,20 +194,21 @@ python v1.1\tools\build_map_gxa_palette_v11.py
   地图实际用到的 62 个颜色索引中最接近的颜色，避免动态调色区噪点。
 - 最终哈希：`STARTUP2.GXA c5f2509a…f737e6`，`MAPMAP.GXA 1758bf3e…bb910c`。
 
-### 4.7 RTX 差分与发布包（当前不可发布）
+### 4.7 RTX 差分与发布包
 
 ```powershell
 python tools\make_rtx_rtxp.py <ORIGINAL_ENGLISH.RTX> <out>\ENGLISH_v1.1.RTX `
     <out>\ENGLISH.RTX.rtxp --summary <out>\ENGLISH.RTX.rtxp.summary.json
 
-# ⚠ 下面这一步当前会把历史有 bug 的 out/RGFX_v1.1_final.EXE 打进包里：
-# python v1.1\tools\build_release_v11.py
+python v1.1\tools\build_release_v11.py
 ```
 
-`build_release_v11.py` 会复制 `out/RGFX_v1.1_final.EXE`、v1.0 其余字体、`KEYS.INI`、
-`MENU_v1.1.INI`、`REDSEL.FNT`、GXA、RTX 差分、安装/卸载脚本与许可文本，写出
-`manifest.json`、`SHA256SUMS.txt` 和 ZIP。**在字幕问题解决并把 RGFX 输入替换为经过
-运行验证的新构建之前，不要运行/分发此发布包。**
+`build_release_v11.py` 会先校验
+`out/RGFX_v1.1_final_20261228.EXE` 的 SHA-256 为 `bdeb8423…9633`，再复制该 RGFX、
+v1.0 其余字体、`KEYS.INI`、`MENU_v1.1.INI`、`REDSEL.FNT`、GXA、RTX 差分、安装/卸载
+脚本与许可文本，写出 `manifest.json`、`SHA256SUMS.txt` 和 ZIP。2026-12-28 构建的
+包名为 `Redguard_CN_v1.1_20261228.zip`，在隔离游戏副本中完成了安装、窗口化启动、
+字幕显示与卸载回归。历史和哈希见 [../STATUS.md](../STATUS.md)。
 
 ## 5. 候选修正的复现（一次性热修）
 
@@ -212,14 +220,19 @@ python v1.1\tools\fix_rgfx_font_arrays.py `
 ```
 
 脚本要求旧 final 的 SHA-256 精确匹配 `75125543…21d02`、manifest 的 N=2547、恰好
-64 处位移被修正；输出应与候选哈希 `06aae135…d5394` 相同。它不修改输入文件。
+64 处位移被修正；输出应与仅字体布局候选 `06aae135…d5394` 相同。它不修改输入文件。
+该热修只是 2026-12-27 的诊断中间态，**不是最终版**：最终 RGFX 必须用上面的修正 DBC
+流水线重建，以同时包含 MENU 控制字节读取修复。
 
 ## 6. 本分支做过的验证与限制
 
 - 本分支内所有 Python 脚本通过 `py_compile` 编译检查；修正版 DBC 脚本可从命令行
   加载帮助（需要 capstone 等依赖）。
-- 由于缺少私有译文、v1.0 工作区与对应中间态 RGFX，本分支**没有**重跑完整构建，也没有
-  重新生成二进制或发布包。历史产物哈希仅用于辨认，见 [../STATUS.md](../STATUS.md)。
-- 本分支提供的路径/导入适配没有改变补丁算法。修正版 DBC 与原版 `scripts/patch_rgfx_dbc_v11.py`
-  的算法差异只有 `make_offset_map()` 参考/增量公式与 `OFFSET_MAP_859` 基准值（另加
-  本分支的路径/导入与文档字符串调整）。
+- 2026-12-28 在作者工作区实际重跑了 RGFX 的 DBC → 字形缓存 → finalizer 三段流水线，
+  输出哈希与运行验证过的 `bdeb8423…9633` 一致；并从最终 ZIP 在干净隔离副本中完成了
+  安装、窗口化启动、字幕显示、卸载和逐文件哈希恢复。详情见 [../STATUS.md](../STATUS.md)。
+- 本分支仍不包含私有译文、v1.0 工作区、原版游戏或构建产物；这里的“完成”指作者工作区
+  中的最终构建与验证，不是从公开仓库无输入重建。
+- 本分支提供的路径/导入适配没有改变补丁算法。修正版 DBC 的主要算法差异是
+  `make_offset_map()` 的参考/增量公式、`OFFSET_MAP_859` 基准值，以及 2026-12-28 新增的
+  MENU 控制字节保留桩（另加路径/导入与文档字符串调整）。

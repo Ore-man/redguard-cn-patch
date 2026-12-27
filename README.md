@@ -2,16 +2,19 @@
 
 《The Elder Scrolls Adventures: Redguard》（上古卷轴冒险：红卫）GOG Glide 版的非官方简体中文汉化补丁。
 
-当前版本：**UI v1.0**（2026-12-16 发布，2026-12-25 术语校对同步修订；包名沿用 `Redguard_UI_CN_v1.0_20261216`）。  
-当前范围：界面、HUD、物品文字、按键显示名与双语地图。  
-对话、影片字幕与书籍正文的完整文本汉化尚未发布。
+`main` 发布线当前版本：**UI v1.0**（2026-12-16 发布，2026-12-25 术语校对同步修订；包名沿用 `Redguard_UI_CN_v1.0_20261216`）。
+v1.0 范围：界面、HUD、物品文字、按键显示名与双语地图；对话、影片字幕与书籍正文不在 v1.0 范围内。
 
 > 这是一个非官方、爱好者制作的补丁，与 Bethesda Softworks / ZeniMax Media 无关，也未获其认可或背书。
 > 本仓库不包含完整游戏，也不包含完整的原版 `ENGLISH.RTX`；请使用自己合法拥有的英文 GOG Glide 版游戏。
 
-> **v1.1 工作分支（`v1.1-wip`）：** 本分支额外收录尚未完成的 v1.1 源码、汇编补丁与调试记录，
-> 见 [v1.1/README.md](v1.1/README.md)。v1.1 目前仍存在“影片中文字幕不显示”的阻塞问题，
-> 不是可安装的最终发布版；`main` 仍代表 v1.0 发布线。
+> **v1.1 完整汉化（`v1.1-wip` 分支，2026-12-28 完成）：** 增加全量可显示
+> `ENGLISH.RTX` 文本、320 行影片字幕、中文标题与完整中文地图。影片字幕根因（MENU 读取器
+> 删除三字节控制字节）和字体数组布局问题均已修复；最终 RGFX SHA-256 为
+> `bdeb8423c2ea1d1d947f7649def96c96f7b371d32632da81936ec8c4e9239633`。源码、修补和
+> 验证记录见 [v1.1/README.md](v1.1/README.md)，测试与哈希详见
+> [v1.1/STATUS.md](v1.1/STATUS.md)。`main` 仍代表 v1.0 发布线。按项目原则，含译文的
+> 最终二进制和发布 ZIP 不随本仓库提交。
 
 ## 下载与安装
 
@@ -157,11 +160,13 @@ Copyright 2018 The Ma Shan Zheng Project Authors（<https://github.com/googlefon
 ## English overview
 
 A community-made Simplified Chinese localization patch for **The Elder Scrolls
-Adventures: Redguard** (GOG Glide edition). The current **UI v1.0** release covers
-the interface, HUD prompts, item names/descriptions, key display names and a
-bilingual map overlay. Dialogue, movie subtitles and book text are not translated
-in this release. See the Chinese sections above and [README.txt](README.txt) for
-installation and rollback details.
+Adventures: Redguard** (GOG Glide edition). The **main** release line is currently
+**UI v1.0**, covering the interface, HUD prompts, item names/descriptions, key display
+names and a bilingual map overlay; dialogue, movie subtitles and book text are not
+translated in v1.0. The **v1.1 branch** completes the full readable RTX text, 320
+movie subtitles, Chinese title art and a full Chinese map, with its final RGFX and
+release package verified in an isolated game copy. See the Chinese sections above and
+[v1.1/README.md](v1.1/README.md) for status, hashes and build details.
 
 This is an unofficial fan project, not affiliated with or endorsed by Bethesda
 Softworks or ZeniMax Media. This repository contains no full game and intentionally
