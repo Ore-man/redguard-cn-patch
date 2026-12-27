@@ -9,6 +9,10 @@
 > 这是一个非官方、爱好者制作的补丁，与 Bethesda Softworks / ZeniMax Media 无关，也未获其认可或背书。
 > 本仓库不包含完整游戏，也不包含完整的原版 `ENGLISH.RTX`；请使用自己合法拥有的英文 GOG Glide 版游戏。
 
+> **v1.1 工作分支（`v1.1-wip`）：** 本分支额外收录尚未完成的 v1.1 源码、汇编补丁与调试记录，
+> 见 [v1.1/README.md](v1.1/README.md)。v1.1 目前仍存在“影片中文字幕不显示”的阻塞问题，
+> 不是可安装的最终发布版；`main` 仍代表 v1.0 发布线。
+
 ## 下载与安装
 
 可下载 [dist/Redguard_UI_CN_v1.0_20261216.zip](dist/Redguard_UI_CN_v1.0_20261216.zip)，完整解压后运行 `install.bat`。

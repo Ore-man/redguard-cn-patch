@@ -18,3 +18,7 @@ __pycache__/
 *.log
 Thumbs.db
 .DS_Store
+
+# v1.1 local build outputs (contain translation text; not for the public branch)
+v1.1/out/
+v1.1/release/

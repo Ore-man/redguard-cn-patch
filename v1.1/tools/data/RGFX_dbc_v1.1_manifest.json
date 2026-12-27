@@ -1,0 +1,475 @@
+{
+ "N": 2547,
+ "disabled": 2546,
+ "size": 35738,
+ "stack": 35778,
+ "decoder": 1302272,
+ "patches": 93,
+ "log": [
+  {
+   "addr": 164404,
+   "length": 4,
+   "note": "OpenFont stack frame"
+  },
+  {
+   "addr": 164413,
+   "length": 4,
+   "note": "OpenFont local buffer base"
+  },
+  {
+   "addr": 164445,
+   "length": 4,
+   "note": "font object size"
+  },
+  {
+   "addr": 165735,
+   "length": 4,
+   "note": "font object size"
+  },
+  {
+   "addr": 165748,
+   "length": 4,
+   "note": "font object size"
+  },
+  {
+   "addr": 136212,
+   "length": 4,
+   "note": "startup clone size"
+  },
+  {
+   "addr": 136227,
+   "length": 4,
+   "note": "startup clone size"
+  },
+  {
+   "addr": 136338,
+   "length": 4,
+   "note": "startup clone size"
+  },
+  {
+   "addr": 136353,
+   "length": 4,
+   "note": "startup clone size"
+  },
+  {
+   "addr": 136464,
+   "length": 4,
+   "note": "startup clone size"
+  },
+  {
+   "addr": 136479,
+   "length": 4,
+   "note": "startup clone size"
+  },
+  {
+   "addr": 136655,
+   "length": 4,
+   "note": "startup clone size"
+  },
+  {
+   "addr": 136670,
+   "length": 4,
+   "note": "startup clone size"
+  },
+  {
+   "addr": 777180,
+   "length": 4,
+   "note": "font clone size"
+  },
+  {
+   "addr": 777234,
+   "length": 4,
+   "note": "font clone size"
+  },
+  {
+   "addr": 777295,
+   "length": 4,
+   "note": "font clone size"
+  },
+  {
+   "addr": 777349,
+   "length": 4,
+   "note": "font clone size"
+  },
+  {
+   "addr": 164988,
+   "length": 2,
+   "note": "glyph count clamp"
+  },
+  {
+   "addr": 164999,
+   "length": 2,
+   "note": "glyph count clamp"
+  },
+  {
+   "addr": 165158,
+   "length": 4,
+   "note": "font array 0x650 -> 0x3c08"
+  },
+  {
+   "addr": 165184,
+   "length": 4,
+   "note": "font array 0x850 -> 0x4ff0"
+  },
+  {
+   "addr": 165210,
+   "length": 4,
+   "note": "font array 0x250 -> 0x1438"
+  },
+  {
+   "addr": 165234,
+   "length": 4,
+   "note": "font array 0x450 -> 0x2820"
+  },
+  {
+   "addr": 165282,
+   "length": 4,
+   "note": "font array 0x24e -> 0x1436"
+  },
+  {
+   "addr": 165300,
+   "length": 4,
+   "note": "font array 0x44e -> 0x281e"
+  },
+  {
+   "addr": 165332,
+   "length": 4,
+   "note": "font array 0x24e -> 0x1436"
+  },
+  {
+   "addr": 165350,
+   "length": 4,
+   "note": "font array 0x44e -> 0x281e"
+  },
+  {
+   "addr": 165415,
+   "length": 4,
+   "note": "font array 0x650 -> 0x3c08"
+  },
+  {
+   "addr": 165438,
+   "length": 4,
+   "note": "font array 0x850 -> 0x4ff0"
+  },
+  {
+   "addr": 165496,
+   "length": 4,
+   "note": "font array 0x450 -> 0x2820"
+  },
+  {
+   "addr": 165531,
+   "length": 4,
+   "note": "font array 0x850 -> 0x4ff0"
+  },
+  {
+   "addr": 165566,
+   "length": 4,
+   "note": "font array 0x850 -> 0x4ff0"
+  },
+  {
+   "addr": 165607,
+   "length": 4,
+   "note": "font array 0x450 -> 0x2820"
+  },
+  {
+   "addr": 165667,
+   "length": 4,
+   "note": "font array 0x850 -> 0x4ff0"
+  },
+  {
+   "addr": 165673,
+   "length": 4,
+   "note": "font array 0x450 -> 0x2820"
+  },
+  {
+   "addr": 165723,
+   "length": 4,
+   "note": "font array 0x250 -> 0x1438"
+  },
+  {
+   "addr": 166167,
+   "length": 4,
+   "note": "font array 0xa50 -> 0x63d8"
+  },
+  {
+   "addr": 166185,
+   "length": 4,
+   "note": "font array 0xa50 -> 0x63d8"
+  },
+  {
+   "addr": 565086,
+   "length": 4,
+   "note": "font array 0x24e -> 0x1436"
+  },
+  {
+   "addr": 565275,
+   "length": 4,
+   "note": "font array 0x24e -> 0x1436"
+  },
+  {
+   "addr": 565477,
+   "length": 4,
+   "note": "font array 0x24e -> 0x1436"
+  },
+  {
+   "addr": 566074,
+   "length": 4,
+   "note": "font array 0x24e -> 0x1436"
+  },
+  {
+   "addr": 566259,
+   "length": 4,
+   "note": "font array 0x24e -> 0x1436"
+  },
+  {
+   "addr": 566336,
+   "length": 4,
+   "note": "font array 0x24e -> 0x1436"
+  },
+  {
+   "addr": 634347,
+   "length": 4,
+   "note": "font array 0x24e -> 0x1436"
+  },
+  {
+   "addr": 634371,
+   "length": 4,
+   "note": "font array 0x250 -> 0x1438"
+  },
+  {
+   "addr": 634395,
+   "length": 4,
+   "note": "font array 0x44e -> 0x281e"
+  },
+  {
+   "addr": 717057,
+   "length": 4,
+   "note": "font array 0x24e -> 0x1436"
+  },
+  {
+   "addr": 717115,
+   "length": 4,
+   "note": "font array 0x24e -> 0x1436"
+  },
+  {
+   "addr": 717139,
+   "length": 4,
+   "note": "font array 0x250 -> 0x1438"
+  },
+  {
+   "addr": 717297,
+   "length": 4,
+   "note": "font array 0x24e -> 0x1436"
+  },
+  {
+   "addr": 717329,
+   "length": 4,
+   "note": "font array 0x24e -> 0x1436"
+  },
+  {
+   "addr": 717353,
+   "length": 4,
+   "note": "font array 0x250 -> 0x1438"
+  },
+  {
+   "addr": 776589,
+   "length": 4,
+   "note": "font array 0x250 -> 0x1438"
+  },
+  {
+   "addr": 776610,
+   "length": 4,
+   "note": "font array 0x450 -> 0x2820"
+  },
+  {
+   "addr": 776743,
+   "length": 4,
+   "note": "font array 0xa50 -> 0x63d8"
+  },
+  {
+   "addr": 776886,
+   "length": 4,
+   "note": "font array 0xa50 -> 0x63d8"
+  },
+  {
+   "addr": 776937,
+   "length": 4,
+   "note": "font array 0xa50 -> 0x63d8"
+  },
+  {
+   "addr": 777857,
+   "length": 4,
+   "note": "font array 0x64e -> 0x3c06"
+  },
+  {
+   "addr": 777882,
+   "length": 4,
+   "note": "font array 0x84e -> 0x4fee"
+  },
+  {
+   "addr": 778024,
+   "length": 4,
+   "note": "font array 0x450 -> 0x2820"
+  },
+  {
+   "addr": 778055,
+   "length": 4,
+   "note": "font array 0x250 -> 0x1438"
+  },
+  {
+   "addr": 778142,
+   "length": 4,
+   "note": "font array 0xa50 -> 0x63d8"
+  },
+  {
+   "addr": 778178,
+   "length": 4,
+   "note": "font array 0x44e -> 0x281e"
+  },
+  {
+   "addr": 778196,
+   "length": 4,
+   "note": "font array 0x24e -> 0x1436"
+  },
+  {
+   "addr": 778220,
+   "length": 4,
+   "note": "font array 0xa50 -> 0x63d8"
+  },
+  {
+   "addr": 778374,
+   "length": 4,
+   "note": "font array 0x44e -> 0x281e"
+  },
+  {
+   "addr": 778414,
+   "length": 4,
+   "note": "font array 0x24e -> 0x1436"
+  },
+  {
+   "addr": 778487,
+   "length": 4,
+   "note": "font array 0xa50 -> 0x63d8"
+  },
+  {
+   "addr": 778535,
+   "length": 4,
+   "note": "font array 0x44e -> 0x281e"
+  },
+  {
+   "addr": 778575,
+   "length": 4,
+   "note": "font array 0x24e -> 0x1436"
+  },
+  {
+   "addr": 778648,
+   "length": 4,
+   "note": "font array 0xa50 -> 0x63d8"
+  },
+  {
+   "addr": 785675,
+   "length": 4,
+   "note": "font array 0x24e -> 0x1436"
+  },
+  {
+   "addr": 785742,
+   "length": 4,
+   "note": "font array 0x24e -> 0x1436"
+  },
+  {
+   "addr": 785766,
+   "length": 4,
+   "note": "font array 0x250 -> 0x1438"
+  },
+  {
+   "addr": 786548,
+   "length": 4,
+   "note": "font array 0x24e -> 0x1436"
+  },
+  {
+   "addr": 786623,
+   "length": 4,
+   "note": "font array 0x24e -> 0x1436"
+  },
+  {
+   "addr": 786647,
+   "length": 4,
+   "note": "font array 0x250 -> 0x1438"
+  },
+  {
+   "addr": 787125,
+   "length": 4,
+   "note": "font array 0x24e -> 0x1436"
+  },
+  {
+   "addr": 787200,
+   "length": 4,
+   "note": "font array 0x24e -> 0x1436"
+  },
+  {
+   "addr": 787224,
+   "length": 4,
+   "note": "font array 0x250 -> 0x1438"
+  },
+  {
+   "addr": 788894,
+   "length": 4,
+   "note": "font array 0x24e -> 0x1436"
+  },
+  {
+   "addr": 788918,
+   "length": 4,
+   "note": "font array 0x250 -> 0x1438"
+  },
+  {
+   "addr": 565211,
+   "length": 26,
+   "note": "89d19 inline glyph decode"
+  },
+  {
+   "addr": 566199,
+   "length": 26,
+   "note": "8a1a8 inline glyph decode"
+  },
+  {
+   "addr": 634287,
+   "length": 26,
+   "note": "9ad6e inline glyph decode"
+  },
+  {
+   "addr": 565432,
+   "length": 6,
+   "note": "89d19 glyph draw char code"
+  },
+  {
+   "addr": 785710,
+   "length": 6,
+   "note": "bfbbf glyph draw char code"
+  },
+  {
+   "addr": 786591,
+   "length": 6,
+   "note": "bff0f glyph draw char code"
+  },
+  {
+   "addr": 787168,
+   "length": 6,
+   "note": "c0177 glyph draw char code"
+  },
+  {
+   "addr": 786706,
+   "length": 5,
+   "note": "c0112 -> DBCS decoder"
+  },
+  {
+   "addr": 1302272,
+   "length": 172,
+   "note": "DBCS decoder (disabled id 2546)"
+  },
+  {
+   "addr": null,
+   "length": 0,
+   "note": "object 2 vsize 0x11de1c -> 0x11e000"
+  }
+ ]
+}
