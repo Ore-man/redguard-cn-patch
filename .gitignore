@@ -13,6 +13,8 @@
 # Local install state, backups and caches
 *.installed.json
 Redguard_UI_CN_backup_*/
+Redguard_Steam_CN_backup_*/
+Redguard_Steam_CN.installed.json
 __pycache__/
 *.pyc
 *.log
@@ -22,3 +24,7 @@ Thumbs.db
 # v1.1 local build outputs (contain translation text; not for the public branch)
 v1.1/out/
 v1.1/release/
+
+# Steam v1.0 local build outputs (contain translation text; not for the public branch)
+steam/out/
+steam/release/

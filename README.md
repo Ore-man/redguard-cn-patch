@@ -1,6 +1,15 @@
 # Redguard 中文汉化补丁
 
-《The Elder Scrolls Adventures: Redguard》（上古卷轴冒险：红卫）GOG Glide 版的非官方简体中文汉化补丁。
+《The Elder Scrolls Adventures: Redguard》（上古卷轴冒险：红卫）的非官方简体中文汉化补丁。
+仓库包含 GOG Glide 版发布线与独立的 Steam 软件渲染版移植线；两者使用不同可执行文件与安装器，
+不能混用。
+
+> **Steam 专用线（`steam版` 分支，v1.0，2027-01-01）：** 已为 Steam 软件渲染版
+> `Redguard\RG.EXE`（4,241,144 字节，SHA-256 `43450fb0…5097`）实现独立移植：重新定位
+> 解码器/字体布局/字形访问，重建 Steam 专用界面字体与保留原调色板的中文标题，并完成
+> 隔离副本安装、运行与回滚验证。源码、Steam 专用补丁器、安装器与验证记录见
+> [steam/README.md](steam/README.md) 与 [steam/STATUS.md](steam/STATUS.md)。
+> Steam 线不覆盖、也不修改 GOG v1.1.1 发布包；完整包与含译文二进制同样不提交到公开仓库。
 
 `main` 发布线当前版本：**UI v1.0**（2026-12-16 发布，2026-12-25 术语校对同步修订；包名沿用 `Redguard_UI_CN_v1.0_20261216`）。
 v1.0 范围：界面、HUD、物品文字、按键显示名与双语地图；对话、影片字幕与书籍正文不在 v1.0 范围内。

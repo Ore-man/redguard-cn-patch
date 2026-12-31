@@ -1,0 +1,32 @@
+Font attribution / modification notice
+=====================================
+
+The Redguard Chinese localization patch embeds rasterized glyphs derived from:
+
+  Ma Shan Zheng Regular
+  The Ma Shan Zheng Project Authors
+  https://github.com/googlefonts/mashanzheng
+  https://fonts.google.com/specimen/Ma+Shan+Zheng
+
+Copyright 2018 The Ma Shan Zheng Project Authors.
+
+Licensed under the SIL Open Font License, Version 1.1.  The full license is
+included in LICENSE_MaShanZheng_OFL.txt.
+
+Modifications:
+- The font was rasterized to the game's custom FNT bitmap format.
+- A subset of characters was selected and each glyph was placed into the
+  game's font palette/ramp; selected menu fonts use a 1px darker outline.
+  v1.1 REDSEL covers 2,547 glyph slots (2,322 new Chinese/punctuation glyphs).
+- U+00B7 MIDDLE DOT is rendered with the same font's U+2022 bullet glyph to
+  avoid the missing-glyph box; no other font was mixed in.
+- These font files are distributed only as part of this game localization
+  patch.
+
+The following game font files contain these derived glyphs:
+
+  fonts\REDSEL.FNT
+  fonts\FONTSEL.FNT
+  fonts\FONTNORM.FNT
+  fonts\FONTSELS.FNT
+  fonts\FONTNORS.FNT
