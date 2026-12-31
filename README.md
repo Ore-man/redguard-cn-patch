@@ -8,10 +8,16 @@ v1.0 范围：界面、HUD、物品文字、按键显示名与双语地图；对
 > 这是一个非官方、爱好者制作的补丁，与 Bethesda Softworks / ZeniMax Media 无关，也未获其认可或背书。
 > 本仓库不包含完整游戏，也不包含完整的原版 `ENGLISH.RTX`；请使用自己合法拥有的英文 GOG Glide 版游戏。
 
-> **v1.1 完整汉化（`v1.1-wip` 分支，2026-12-28 完成）：** 增加全量可显示
+> **v1.1.1 安装器加固修订（`v1.1-wip` 分支，2027-01-01）：** v1.1 完整汉化增加全量可显示
 > `ENGLISH.RTX` 文本、320 行影片字幕、中文标题与完整中文地图。影片字幕根因（MENU 读取器
 > 删除三字节控制字节）和字体数组布局问题均已修复；最终 RGFX SHA-256 为
-> `bdeb8423c2ea1d1d947f7649def96c96f7b371d32632da81936ec8c4e9239633`。源码、修补和
+> `bdeb8423c2ea1d1d947f7649def96c96f7b371d32632da81936ec8c4e9239633`。v1.1.1
+> 只加固安装器：安装前校验 GOG Glide 原版 `RGFX.EXE` 的大小和 SHA-256，拒绝 Steam
+> 软件渲染版改名冒充或未知哈希版本，并停止在创建备份/写入之前。当前发布包为
+> `Redguard_CN_v1.1.1_20270101.zip`
+> （SHA-256 `b5c74ee5111b5bed4add22487179506859f71e7e3bbb956fe9b07e6a83635131`）；
+> 旧 `Redguard_CN_v1.1_20261228.zip` 已被取代。补丁仍只支持 GOG Glide 版，不支持
+> Steam 版；这不是 Steam 移植。源码、修补和
 > 验证记录见 [v1.1/README.md](v1.1/README.md)，测试与哈希详见
 > [v1.1/STATUS.md](v1.1/STATUS.md)。`main` 仍代表 v1.0 发布线。按项目原则，含译文的
 > 最终二进制和发布 ZIP 不随本仓库提交。
@@ -165,7 +171,10 @@ Adventures: Redguard** (GOG Glide edition). The **main** release line is current
 names and a bilingual map overlay; dialogue, movie subtitles and book text are not
 translated in v1.0. The **v1.1 branch** completes the full readable RTX text, 320
 movie subtitles, Chinese title art and a full Chinese map, with its final RGFX and
-release package verified in an isolated game copy. See the Chinese sections above and
+release package verified in an isolated game copy. The 2027-01-01 **v1.1.1** revision
+keeps those payloads unchanged and hardens the installer with an original GOG Glide
+`RGFX.EXE` size/SHA-256 allowlist, rejecting renamed Steam software-rendered builds and
+unknown versions before any write. See the Chinese sections above and
 [v1.1/README.md](v1.1/README.md) for status, hashes and build details.
 
 This is an unofficial fan project, not affiliated with or endorsed by Bethesda

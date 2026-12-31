@@ -1,10 +1,12 @@
-Redguard 中文汉化补丁 v1.1（GOG Glide 版，2026-12-28）
+Redguard 中文汉化补丁 v1.1.1（GOG Glide 版，2027-01-01）
 ==================================================
 
 一、简介
 把《The Elder Scrolls Adventures: Redguard》（上古卷轴冒险：红卫）GOG Glide 版汉化为简体中文。
 v1.1 在 v1.0 界面汉化基础上，加入全量官方 ENGLISH.RTX 可显示文本、320 行影片字幕、
 中文标题画面与完整中文地图。
+v1.1.1 是安装器加固修订：沿用 v1.1 的汉化内容，安装前新增对原始 RGFX.EXE 的大小和
+SHA-256 校验，明确拒绝未知版本及 Steam 软件渲染版。旧 v1.1 包没有这项保护，请勿使用。
 
 本补丁不包含完整游戏，也不包含完整的 ENGLISH.RTX；安装器会在你机器上的原始
 ENGLISH.RTX 上应用差分补丁。
@@ -29,12 +31,19 @@ ENGLISH.RTX 上应用差分补丁。
 - Windows，自带 Windows PowerShell 5.1 或更新版本。
 - 英文 GOG Glide 版 Redguard。游戏目录中应有 RGFX.EXE、ENGLISH.RTX、fonts、
   system\MAPMAP.GXA、system\STARTUP2.GXA、MENU.INI、KEYS.INI。
+- 原始 RGFX.EXE 必须是下列已知的英文 GOG Glide 原版文件：
+  SHA-256 = 5cae667f7b780f1f3b32af0ac2c59c26d526091c7dab1f089ef3e4a0ee7c07d2
+  大小 = 1,899,256 字节
+  安装器会在创建备份或写入任何文件之前校验 RGFX.EXE 的大小和哈希；不符会停止。
+- 不支持 Steam 软件渲染版。Steam 版使用约 4.24 MB 的 RG.EXE，与 GOG Glide 版的
+  RGFX.EXE 不是同一个可执行文件；即使两者使用相同哈希的 ENGLISH.RTX，也不能互换。
+  请不要将 RG.EXE 改名或复制为 RGFX.EXE，安装器会拒绝该文件。
 - 安装前请关闭游戏。
 - 本补丁的 RTX 差分要求 ENGLISH.RTX 为原始未修改版本：
   SHA-256 = af94a5a70ef5965a7e5d949a767a13c70943b95df1a314baa181c9cc6f35a56c
   若哈希不符，安装器会停止，不覆盖任何文件。
-- 若已安装 v1.0，请先运行 v1.0 的 uninstall.bat 还原英文版，再安装 v1.1。
-  v1.1 不支持直接覆盖安装 v1.0。
+- 若已安装 v1.0 或旧版 v1.1，请先运行对应版本的 uninstall.bat 还原英文版，再安装此版本。
+  本版本不支持直接覆盖安装旧版补丁。
 - 安装时会创建约 190 MB 的回滚备份；另需约 284 MB 用于修改后的 ENGLISH.RTX。
   请确保游戏目录所在磁盘有足够空间。
 - 若游戏目录在 Program Files 等受保护位置，请以管理员身份运行安装器。
@@ -49,7 +58,7 @@ ENGLISH.RTX 上应用差分补丁。
 4. 也可在 PowerShell 中运行（路径按实际修改）：
    powershell -NoProfile -ExecutionPolicy Bypass -File .\install_redguard_ui.ps1 -GameDir "H:\GOG Galaxy\games\Redguard\Redguard"
    如只想跳过确认提示，可加 -Force。
-5. 安装器会先校验安装包和游戏文件，然后：
+5. 安装器会先校验安装包、原始 RGFX.EXE 和游戏文件，全部通过后才写入：
    - 在游戏目录创建备份文件夹 Redguard_UI_CN_backup_<时间戳>；
    - 替换 RGFX.EXE、字体、STARTUP2.GXA、MAPMAP.GXA、MENU.INI、KEYS.INI；
    - 在 ENGLISH.RTX 上应用差分补丁；
@@ -102,6 +111,11 @@ Copyright 2018 The Ma Shan Zheng Project Authors (https://github.com/googlefonts
 - 保留原始 RTX 音频负载；差分补丁重建后的 ENGLISH.RTX 与最终文件哈希一致。
 
 九、故障排查
+- “RGFX.EXE 的版本不受本补丁支持”：目标目录不是已知的英文 GOG Glide 原版，或
+  RGFX.EXE 已被其他程序修改。Steam 软件渲染版使用 RG.EXE，不受支持；把 RG.EXE
+  改名或复制为 RGFX.EXE 也无法安装。安装器此时不会创建备份、不会覆盖任何文件。
+- “找不到 GOG Glide 版 RGFX.EXE”：请确认选择的是包含原始 RGFX.EXE 的 GOG Glide
+  游戏目录；如果目录里只有 RG.EXE，那是 Steam 软件渲染版，不受本补丁支持。
 - “ENGLISH.RTX 的版本不受本补丁支持”：你的游戏版本/语言与目标版本不一致，或
   ENGLISH.RTX 已被其他补丁修改；请先还原原始文件。
 - 已安装记录存在：先运行对应版本的 uninstall.bat，再重新安装。

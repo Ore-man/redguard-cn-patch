@@ -41,6 +41,34 @@ try {
         throw "该目录已安装本补丁。请先运行 uninstall.bat 卸载，再重新安装。"
     }
 
+    # Refuse incompatible source builds before creating a backup or touching
+    # any game file.  The GOG Glide and Steam software-rendered releases use
+    # different executables (RGFX.EXE vs RG.EXE); renaming RG.EXE is not a
+    # supported substitute.
+    $rgfSpec = $manifest.original_rgf
+    if ($null -eq $rgfSpec) {
+        throw "安装包 manifest.json 缺少 original_rgf 版本信息。"
+    }
+    $rgfRel = [string]$rgfSpec.path
+    if (-not $rgfRel) { $rgfRel = 'RGFX.EXE' }
+    $rgfPath = Join-Path $GameDir ($rgfRel -replace '/', '\')
+    $steamHint = ''
+    if (Test-Path -LiteralPath (Join-Path $GameDir 'RG.EXE') -PathType Leaf) {
+        $steamHint = "`r`n检测到 RG.EXE：Steam 软件渲染版使用 RG.EXE，本补丁不支持 Steam 版；把 RG.EXE 复制或改名为 RGFX.EXE 也不是兼容版本。"
+    }
+    if (-not (Test-Path -LiteralPath $rgfPath -PathType Leaf)) {
+        throw ("找不到 GOG Glide 版 RGFX.EXE：{0}{1}" -f $rgfPath, $steamHint)
+    }
+    $rgfInfo = Get-Item -LiteralPath $rgfPath -Force
+    $rgfSha = Get-Sha256 $rgfPath
+    $allowedRgfSha = @($rgfSpec.sha256 | ForEach-Object { ([string]$_).ToLowerInvariant() })
+    if ($allowedRgfSha.Count -eq 0) {
+        throw "安装包 manifest.json 未提供受支持的 RGFX.EXE 原版哈希。"
+    }
+    if (($allowedRgfSha -notcontains $rgfSha) -or ($rgfInfo.Length -ne [int64]$rgfSpec.size)) {
+        throw ("RGFX.EXE 的版本不受本补丁支持。`r`n本补丁只支持已知的英文 GOG Glide 原版；Steam 软件渲染版 RG.EXE 不受支持，复制或改名为 RGFX.EXE 也不能代替。`r`n支持的原版 SHA-256：{0}`r`n支持的原版大小：{1}`r`n实际 SHA-256：{2}`r`n实际大小：{3}{4}`r`n如果目录曾安装旧版汉化，请先用对应卸载器恢复英文原版。`r`n安装器已在创建备份或写入任何文件之前停止。" -f ($allowedRgfSha -join ', '), $rgfSpec.size, $rgfSha, $rgfInfo.Length, $steamHint)
+    }
+
     $rtx = $manifest.rtx
     $rtxPath = Join-Path $GameDir ([string]$rtx.path)
     if (-not (Test-Path -LiteralPath $rtxPath -PathType Leaf)) {
@@ -228,6 +256,7 @@ try {
         version = [string]$manifest.version
         installed_at = (Get-Date).ToString('s')
         backup_directory = $backupName
+        rgf_original_sha256 = $rgfSha
         rtx_original_sha256 = ([string]$rtx.original_sha256).ToLowerInvariant()
         rtx_final_sha256 = ([string]$rtx.final_sha256).ToLowerInvariant()
         files = @($installedFiles)

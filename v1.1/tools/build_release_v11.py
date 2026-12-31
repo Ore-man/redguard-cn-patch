@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Assemble the Redguard Chinese localization v1.1 release folder and zip."""
+"""Assemble the Redguard Chinese localization v1.1.1 release folder and zip.
+
+The v1.1.1 revision keeps the v1.1 binary payloads unchanged and hardens the
+installer with an original GOG Glide RGFX.EXE size/SHA-256 allowlist.
+"""
 from __future__ import annotations
 
 import hashlib
@@ -13,11 +17,11 @@ from _workspace import BUILD, FONT_DIR, OUT, UI
 
 SRC = BUILD / "release_src"
 RELEASE_ROOT = BUILD / "release"
-PACKAGE_NAME = "Redguard_CN_v1.1_20261228"
+PACKAGE_NAME = "Redguard_CN_v1.1.1_20270101"
 PKG = RELEASE_ROOT / PACKAGE_NAME
 ZIP_PATH = RELEASE_ROOT / (PACKAGE_NAME + ".zip")
-VERSION = "1.1"
-RELEASE_DATE = "2026-12-28"
+VERSION = "1.1.1"
+RELEASE_DATE = "2027-01-01"
 GAME_NAME = "The Elder Scrolls Adventures: Redguard (GOG Glide)"
 FONT_OFL = FONT_DIR / "MaShanZheng.OFL.txt"
 ORIGINAL_RTX = UI / "backup" / "before_rtx_ui" / "ENGLISH.RTX"
@@ -28,6 +32,16 @@ FINAL_RGFX = OUT / "RGFX_v1.1_final_20261228.EXE"
 EXPECTED_FINAL_RGFX_SHA256 = (
     "bdeb8423c2ea1d1d947f7649def96c96f7b371d32632da81936ec8c4e9239633"
 )
+# Original GOG Glide RGFX.EXE accepted as the installation source.  The
+# Steam software-rendered release uses RG.EXE (4,241,144 bytes) and must not be
+# accepted even if it is renamed to RGFX.EXE.
+ORIGINAL_RGFX = {
+    "path": "RGFX.EXE",
+    "size": 1899256,
+    "sha256": [
+        "5cae667f7b780f1f3b32af0ac2c59c26d526091c7dab1f089ef3e4a0ee7c07d2",
+    ],
+}
 
 
 def sha256_file(path: Path) -> str:
@@ -122,6 +136,7 @@ def main():
         "version": VERSION,
         "release_date": RELEASE_DATE,
         "game": GAME_NAME,
+        "original_rgf": ORIGINAL_RGFX,
         "marker_file": "Redguard_UI_CN.installed.json",
         "backup_prefix": "Redguard_UI_CN_backup_",
         "payload": payload_items,

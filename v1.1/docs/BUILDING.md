@@ -9,6 +9,11 @@
 > `bdeb8423c2ea1d1d947f7649def96c96f7b371d32632da81936ec8c4e9239633`；
 > `build_release_v11.py` 会校验该哈希后才允许打包。验证结果见 [../STATUS.md](../STATUS.md)。
 
+> 2027-01-01：v1.1.1 只做安装器加固和重新打包，没有改动上述任何最终二进制/译文。
+> `build_release_v11.py` 现在写出 `original_rgf` 白名单（GOG 原版 1,899,256 字节、
+> SHA-256 `5cae667f…c07d2`），安装器在备份/写入前校验；当前包名为
+> `Redguard_CN_v1.1.1_20270101.zip`。Steam 软件渲染版 `RG.EXE` 不是受支持的原版。
+
 ## 1. 运行环境与依赖
 
 - Windows（作者的测试环境为 Windows + PowerShell 5.1）；
@@ -45,7 +50,7 @@
 | `Redguard_文本汉化_工作区/03_translation_draft/third_pass/final/book_documents_third.json` | `build_full_charset.py` 会读取；v1.1 的字符集只为显示文本收集字符，不把书籍贴图正文纳入 RTX |
 | `Redguard_文本汉化_工作区/01_text_inventory/rtx_entries.json` | RTX 原始条目的类型/长度清单 |
 | `Redguard/fonts_test/candidates/MaShanZheng-Regular.ttf` 与 `MaShanZheng.OFL.txt` | 点阵字体光栅化源字体与许可文本 |
-| 原始 `RGFX.EXE`（已含 v1.0 界面字符串补丁的中间态） | `patch_rgfx_dbc_v11.py` 的输入。2026-12-28 最终构建在作者工作区使用 `backup/before_rtx_ui/RGFX.EXE`（SHA-256 `123b3241ad891ca60246f02fd08674ea7a2af0b7c336dceddc6c1d1707f3c222`）；公开仓库中的 v1.0 payload 与这个私有中间态不完全相同，直接拿它运行可能被前置字节校验拒绝 |
+| `RGFX.EXE` 构建中间态（已含 v1.0 界面字符串补丁） | `patch_rgfx_dbc_v11.py` 的输入。2026-12-28 最终构建在作者工作区使用 `backup/before_rtx_ui/RGFX.EXE`（SHA-256 `123b3241ad891ca60246f02fd08674ea7a2af0b7c336dceddc6c1d1707f3c222`）；公开仓库中的 v1.0 payload 与这个私有中间态不完全相同，直接拿它运行可能被前置字节校验拒绝。安装器另行校验用户游戏目录中的 GOG **原版** `RGFX.EXE`：1,899,256 字节、SHA-256 `5cae667f7b780f1f3b32af0ac2c59c26d526091c7dab1f089ef3e4a0ee7c07d2`，两者用途不同 |
 | 合法拥有的原版游戏文件 | 运行测试用；仓库不提供游戏或 DOSBox Debugger |
 
 这些私有输入包含完整译文或受版权保护的游戏资源，按项目原则不提交。生成的
@@ -206,9 +211,14 @@ python v1.1\tools\build_release_v11.py
 `build_release_v11.py` 会先校验
 `out/RGFX_v1.1_final_20261228.EXE` 的 SHA-256 为 `bdeb8423…9633`，再复制该 RGFX、
 v1.0 其余字体、`KEYS.INI`、`MENU_v1.1.INI`、`REDSEL.FNT`、GXA、RTX 差分、安装/卸载
-脚本与许可文本，写出 `manifest.json`、`SHA256SUMS.txt` 和 ZIP。2026-12-28 构建的
-包名为 `Redguard_CN_v1.1_20261228.zip`，在隔离游戏副本中完成了安装、窗口化启动、
-字幕显示与卸载回归。历史和哈希见 [../STATUS.md](../STATUS.md)。
+脚本与许可文本，写出 `manifest.json`、`SHA256SUMS.txt` 和 ZIP。脚本还会在 manifest
+中写入 `original_rgf`：安装器只接受 `RGFX.EXE` 1,899,256 字节、SHA-256
+`5cae667f7b780f1f3b32af0ac2c59c26d526091c7dab1f089ef3e4a0ee7c07d2` 的 GOG Glide
+原版，拒绝 Steam 软件渲染版改名和未知哈希，并在创建备份/写入前停止。2026-12-28 的
+v1.1 包名为 `Redguard_CN_v1.1_20261228.zip`（已验证启动与卸载，但缺少原版 RGFX 校验，
+已被取代）；2027-01-01 用同一批最终二进制重新打包为
+`Redguard_CN_v1.1.1_20270101.zip`，完成 Steam 仿冒拒装、同大小错误哈希拒装及 GOG
+安装/卸载回归。历史和哈希见 [../STATUS.md](../STATUS.md)。
 
 ## 5. 候选修正的复现（一次性热修）
 
@@ -231,6 +241,9 @@ python v1.1\tools\fix_rgfx_font_arrays.py `
 - 2026-12-28 在作者工作区实际重跑了 RGFX 的 DBC → 字形缓存 → finalizer 三段流水线，
   输出哈希与运行验证过的 `bdeb8423…9633` 一致；并从最终 ZIP 在干净隔离副本中完成了
   安装、窗口化启动、字幕显示、卸载和逐文件哈希恢复。详情见 [../STATUS.md](../STATUS.md)。
+- 2027-01-01 的 v1.1.1 未重跑二进制生成阶段；用最终产物和私有输入归档重新打包，验证
+  新旧 ZIP 只有安装器、manifest、README、SHA256SUMS 不同，并以打包后的真实脚本在
+  Windows PowerShell 5.1 下完成拒装和安装/卸载回归。
 - 本分支仍不包含私有译文、v1.0 工作区、原版游戏或构建产物；这里的“完成”指作者工作区
   中的最终构建与验证，不是从公开仓库无输入重建。
 - 本分支提供的路径/导入适配没有改变补丁算法。修正版 DBC 的主要算法差异是

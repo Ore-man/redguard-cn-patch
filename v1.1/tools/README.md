@@ -20,7 +20,7 @@
 | `build_map_gxa_palette_v11.py` | 用原版地图调色板中的安全索引重建最终 `MAPMAP.GXA` | 最终地图使用此脚本 |
 | `validate_rtx_v11.py` | 校验 RTX 结构、音频和声效标签不变 | 通过 |
 | `fix_rgfx_font_arrays.py` | 一次性热修：旧 final → 仅字体布局候选（64 处位移） | 诊断中间态；输出 `06aae135…`，不含后续 INI 修复，不是最终版 |
-| `build_release_v11.py` | 组装 v1.1 发布目录、manifest、SHA256SUMS 与 ZIP；打包前校验最终 RGFX 哈希 | **已用于最终 2026-12-28 发布包** |
+| `build_release_v11.py` | 组装发布目录、manifest、SHA256SUMS 与 ZIP；打包前校验最终 RGFX 哈希，并写入安装器使用的 `original_rgf` 原版白名单 | **已用于当前 2027-01-01 v1.1.1 发布包** |
 | `asm/decoder.asm`、`asm/decoder.bin` | 3 字节解码器源码/172 字节二进制 | 用于最终 v1.1 构建 |
 | `asm/decode_*.bin`、`asm/draw_*.bin`、`asm/jmp_c0112.bin` | DBC 补丁用的其它小汇编补丁 | 用于最终构建 |
 | `data/RGFX_dbc_v1.1_manifest.json` | 历史错误 final 的 DBC 补丁 manifest（含 64 处 font array 记录） | 供热修脚本定位；不含译文 |
@@ -37,7 +37,12 @@
 - 2026-12-28 在作者工作区从 `backup/before_rtx_ui/RGFX.EXE`
   （SHA-256 `123b3241…c222`）实际重跑了 DBC → glyphcache → finalizer，得到最终 RGFX
   `bdeb8423…9633`；该哈希与游戏中实测通过的 EXE 一致。随后 `build_release_v11.py`
-  生成并验证了 `Redguard_CN_v1.1_20261228.zip`（`3b0581ff…cfa1`）。
+  生成并验证了旧 `Redguard_CN_v1.1_20261228.zip`（`3b0581ff…cfa1`）；该包缺少原版
+  RGFX 校验，已被取代，不要再用于安装。
+- 2027-01-01 的 v1.1.1 仅改安装器、manifest、README 和版本/日期常量，并用同一批最终
+  二进制重新打包。`ORIGINAL_RGFX` 只放行 GOG Glide 原版 1,899,256 字节、SHA-256
+  `5cae667f…c07d2`，安装器据此拒绝 Steam 软件渲染版改名和未知哈希；当前 ZIP 为
+  `Redguard_CN_v1.1.1_20270101.zip`（`b5c74ee5…5131`）。
 - `build_release_v11.py` 会拒绝不是最终哈希的 RGFX，必须使用修正流水线的最新输出。
 - 这些脚本包含作者工作区的路径/导入适配；本分支仍不包含原版游戏、私有译文输入或
   最终二进制产物。
