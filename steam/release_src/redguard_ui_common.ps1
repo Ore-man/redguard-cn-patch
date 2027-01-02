@@ -16,6 +16,24 @@ function Read-JsonFile {
     return (Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json)
 }
 
+function Test-RedguardDirectory {
+    param([string]$Path)
+    if ([string]::IsNullOrWhiteSpace($Path)) { return $false }
+    try { return [System.IO.Directory]::Exists($Path) } catch { return $false }
+}
+
+function Get-RedguardNormalizedPath {
+    param([string]$Path)
+    if ([string]::IsNullOrWhiteSpace($Path)) { return $null }
+    try {
+        $full = [System.IO.Path]::GetFullPath($Path.Trim().Trim('"').Trim("'")).TrimEnd('\')
+        if ($full -match '^[A-Za-z]:$') { $full += '\' }
+        return $full
+    } catch {
+        return $null
+    }
+}
+
 function Get-SteamLibraryRoots {
     $steamRoots = New-Object System.Collections.Generic.List[string]
     $registryKeys = @(
@@ -44,20 +62,25 @@ function Get-SteamLibraryRoots {
 
     $libraries = New-Object System.Collections.Generic.List[string]
     foreach ($root in $steamRoots) {
-        if ($root) {
-            $lib = [System.IO.Path]::GetFullPath($root).TrimEnd('\')
-            $libraries.Add($lib)
-            foreach ($rel in @('steamapps\libraryfolders.vdf','config\libraryfolders.vdf')) {
-                $vdf = Join-Path $lib $rel
-                if (-not (Test-Path -LiteralPath $vdf -PathType Leaf)) { continue }
-                $text = Get-Content -LiteralPath $vdf -Raw -ErrorAction SilentlyContinue
-                if (-not $text) { continue }
-                foreach ($m in [regex]::Matches($text, '"path"\s+"([^"]+)"')) {
-                    $libraries.Add($m.Groups[1].Value.Replace('\\','\'))
-                }
-                foreach ($m in [regex]::Matches($text, '"(\d+)"\s+"([A-Za-z]:[^"]+)"')) {
-                    $libraries.Add($m.Groups[2].Value.Replace('\\','\'))
-                }
+        if (-not $root) { continue }
+        $lib = Get-RedguardNormalizedPath -Path $root
+        # Never hand a non-existent drive/path to Join-Path or Test-Path:
+        # under $ErrorActionPreference = 'Stop' that aborts detection on
+        # machines without every hard-coded drive letter (for example E:).
+        if (-not $lib -or -not (Test-RedguardDirectory $lib)) { continue }
+        $libraries.Add($lib)
+        foreach ($rel in @('steamapps\libraryfolders.vdf','config\libraryfolders.vdf')) {
+            $vdf = [System.IO.Path]::Combine($lib, $rel)
+            if (-not [System.IO.File]::Exists($vdf)) { continue }
+            $text = Get-Content -LiteralPath $vdf -Raw -ErrorAction SilentlyContinue
+            if (-not $text) { continue }
+            foreach ($m in [regex]::Matches($text, '"path"\s+"([^"]+)"')) {
+                $parsed = Get-RedguardNormalizedPath -Path ($m.Groups[1].Value.Replace('\\','\'))
+                if ($parsed -and (Test-RedguardDirectory $parsed)) { $libraries.Add($parsed) }
+            }
+            foreach ($m in [regex]::Matches($text, '"(\d+)"\s+"([A-Za-z]:[^"]+)"')) {
+                $parsed = Get-RedguardNormalizedPath -Path ($m.Groups[2].Value.Replace('\\','\'))
+                if ($parsed -and (Test-RedguardDirectory $parsed)) { $libraries.Add($parsed) }
             }
         }
     }
@@ -67,18 +90,26 @@ function Get-SteamLibraryRoots {
 function Resolve-RedguardInstallDir {
     param([string]$Path)
     if (-not $Path) { return $null }
-    $p = $Path.Trim().Trim('"').Trim("'")
-    if (-not $p) { return $null }
-    if (Test-Path -LiteralPath $p -PathType Leaf) {
-        if ([System.IO.Path]::GetFileName($p) -ieq 'RG.EXE') { $p = Split-Path -Parent $p }
-        else { return $null }
+    try {
+        $p = $Path.Trim().Trim('"').Trim("'")
+        if (-not $p) { return $null }
+        if ([System.IO.File]::Exists($p)) {
+            if ([System.IO.Path]::GetFileName($p) -ieq 'RG.EXE') {
+                $p = [System.IO.Path]::GetDirectoryName($p)
+            } else {
+                return $null
+            }
+        }
+        if (-not [System.IO.Directory]::Exists($p)) { return $null }
+        $full = [System.IO.Path]::GetFullPath($p).TrimEnd('\')
+        if ($full -match '^[A-Za-z]:$') { $full += '\' }
+        if ([System.IO.File]::Exists([System.IO.Path]::Combine($full, 'RG.EXE'))) { return $full }
+        $nested = [System.IO.Path]::Combine($full, 'Redguard')
+        if ([System.IO.File]::Exists([System.IO.Path]::Combine($nested, 'RG.EXE'))) { return $nested }
+        return $null
+    } catch {
+        return $null
     }
-    if (-not (Test-Path -LiteralPath $p -PathType Container)) { return $null }
-    $full = [System.IO.Path]::GetFullPath($p).TrimEnd('\')
-    if (Test-Path -LiteralPath (Join-Path $full 'RG.EXE') -PathType Leaf) { return $full }
-    $nested = Join-Path $full 'Redguard'
-    if (Test-Path -LiteralPath (Join-Path $nested 'RG.EXE') -PathType Leaf) { return $nested }
-    return $null
 }
 
 function Get-RedguardGameDirs {
@@ -91,11 +122,11 @@ function Get-RedguardGameDirs {
             'SteamApps\common\The Elder Scrolls Adventures Redguard\Redguard',
             'SteamApps\common\The Elder Scrolls Adventures Redguard'
         )) {
-            $candidates.Add((Join-Path $lib $rel))
+            $candidates.Add([System.IO.Path]::Combine($lib, $rel))
         }
     }
     foreach ($root in @('C:\Program Files (x86)\Steam','C:\Program Files\Steam','C:\Steam')) {
-        $candidates.Add((Join-Path $root 'steamapps\common\The Elder Scrolls Adventures Redguard'))
+        $candidates.Add([System.IO.Path]::Combine($root, 'steamapps\common\The Elder Scrolls Adventures Redguard'))
     }
     foreach ($drive in @(Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue)) {
         if ($drive.Root -notmatch '^[A-Za-z]:\\$') { continue }
@@ -103,7 +134,7 @@ function Get-RedguardGameDirs {
             'SteamLibrary\steamapps\common\The Elder Scrolls Adventures Redguard',
             'Steam\steamapps\common\The Elder Scrolls Adventures Redguard',
             'SteamApps\common\The Elder Scrolls Adventures Redguard'
-        )) { $candidates.Add((Join-Path $drive.Root $rel)) }
+        )) { $candidates.Add([System.IO.Path]::Combine($drive.Root, $rel)) }
     }
     $seen = @{}
     $unique = @()

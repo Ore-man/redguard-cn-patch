@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the private Steam v1.0 payload from clean Steam and licensed GOG inputs.
+"""Build the private Steam v1.0.1 payload from clean Steam and licensed GOG inputs.
 
 The public repository stores this builder but no translated data, game assets,
 or final patched binaries.  Outputs stay in the private workspace.
@@ -31,8 +31,8 @@ import numpy as np  # noqa: E402
 import gxa_util  # noqa: E402
 
 
-VERSION = "1.0"
-RELEASE_DATE = "2027-01-01"
+VERSION = "1.0.1"
+RELEASE_DATE = "2027-01-02"
 STEAM_ORIGINAL = {
     "RG.EXE": (4241144, "43450fb0fa82091fe4e4e9ad73e16fc35586c1091a25f11cec07d18078255097"),
     "ENGLISH.RTX": (184687877, "af94a5a70ef5965a7e5d949a767a13c70943b95df1a314baa181c9cc6f35a56c"),
@@ -343,7 +343,7 @@ def main():
         raise SystemExit("Steam ENGLISH.RTX hash mismatch")
 
     info = {
-        "name": "Redguard Steam Chinese Localization v1.0",
+        "name": "Redguard Steam Chinese Localization v1.0.1",
         "version": VERSION,
         "release_date": RELEASE_DATE,
         "platform": "Steam software-rendered RG.EXE",
@@ -375,7 +375,7 @@ def main():
     }
     (out / "build_info.json").write_text(
         json.dumps(info, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print("built Steam v1.0 payload in", out)
+    print("built Steam v1.0.1 payload in", out)
     print("RG.EXE   ", info["rg_exe"]["sha256"], info["rg_exe"]["size"])
     print("KEYS.INI ", info["keys_sha256"], info["keys_size"])
     print("SYSTEM.INI", info["system_ini"]["sha256"], info["system_ini"]["size"])

@@ -1,4 +1,4 @@
-Redguard Steam 中文汉化补丁 v1.0（Steam 软件渲染版，2027-01-01）
+Redguard Steam 中文汉化补丁 v1.0.1（Steam 软件渲染版，2027-01-02）
 ==============================================================
 
 一、简介
@@ -24,6 +24,7 @@ Redguard Steam 中文汉化补丁 v1.0（Steam 软件渲染版，2027-01-01）
 - 最终 MENU.INI 与 Steam 原版结构一致（非文本行逐字节验证），使用最终中文字幕与菜单文本。
 - REDSEL.FNT、MAPMAP.GXA、ENGLISH.RTX 差分使用与 Steam 原版相同基线资源的 GOG v1.1 最终资产。
 - Steam 版没有 GOG 版的 0x7c 步进固定字形缓存管理器，因此不套用 GOG 的缓存扩容补丁；OpenFont 临时字体缓冲改放到扩展 BSS。
+- v1.0.1 修复安装器/卸载器的 Steam 库自动探测：不存在或已失效的盘符、Steam 库目录会被安全跳过，不再因缺少 D:/E: 等盘符而终止；双击 install.bat / uninstall.bat 时无需显式指定 -GameDir。
 
 三、系统要求
 - Windows 与 Windows PowerShell 5.1 或更新版本。
@@ -83,6 +84,7 @@ https://github.com/googlefonts/mashanzheng
 九、故障排查
 - “RG.EXE 的版本不受本补丁支持”：目录不是干净的 Steam 基线，或已安装其他汉化；请先用对应卸载器/Steam 校验恢复英文原版。
 - “找不到 Steam 版 RG.EXE”：如果只有 RGFX.EXE，那是 GOG Glide 版，请使用 GOG 专用包。
+- “未能自动找到 Steam 版 Redguard 目录”：确认 Steam 已安装并至少运行过一次、游戏位于某个 Steam 库的 `steamapps\common\The Elder Scrolls Adventures Redguard\Redguard` 下；仍无法定位时可加 `-GameDir "包含 RG.EXE 的 Redguard 目录"`。
 - “原版文件哈希/大小不受支持”：单个字体、菜单、按键、标题或地图文件与 Steam 基线不符；请用 Steam 校验完整性。
 - “ENGLISH.RTX 的版本不受本补丁支持”：RTX 不是原始版本或已被其他补丁修改。
 - 权限不足：关闭游戏，确认游戏目录可写；必要时以管理员身份运行。

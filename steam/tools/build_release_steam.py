@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble and checksum the Redguard Steam Chinese Patch v1.0 package."""
+"""Assemble and checksum the Redguard Steam Chinese Patch v1.0.1 package."""
 from __future__ import annotations
 
 import argparse
@@ -11,9 +11,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "steam" / "release_src"
-VERSION = "1.0"
-RELEASE_DATE = "20270101"
-PACKAGE_NAME = "Redguard_CN_Steam_v1.0_20270101"
+VERSION = "1.0.1"
+RELEASE_DATE = "20270102"
+PACKAGE_NAME = "Redguard_CN_Steam_v1.0.1_20270102"
 
 PAYLOAD_FILES = [
     "RG.EXE", "MENU.INI", "KEYS.INI", "SYSTEM.INI",

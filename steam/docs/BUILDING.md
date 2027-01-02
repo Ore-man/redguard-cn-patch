@@ -1,4 +1,4 @@
-# Steam v1.0 构建与验证说明
+# Steam v1.0.1 构建与验证说明
 
 公开仓库只包含构建源码、文档和哈希；译文、游戏原文件、最终 EXE/字体/GXA/RTX 差分与发布 ZIP
 属于私有输入/输出，不提交。以下命令在仓库根目录运行，路径示例使用本机工作区。
@@ -44,7 +44,7 @@ python steam\tools\build_steam_assets.py `
   --rebuild-inputs 'N:\RG_Steam_Work\rebuild_inputs' `
   --gog-final 'N:\DS工作区\Redguard_v1.1_最终版\final' `
   --ui-targets 'N:\RG_Steam_Work\private\ui_targets_steam.json' `
-  --out-dir 'N:\RG_Steam_Work\out_payload_v1.0' --clean
+  --out-dir 'N:\RG_Steam_Work\out_payload_v1.0.1' --clean
 ```
 
 脚本产物（私有）：
@@ -70,9 +70,9 @@ python steam\tools\build_steam_assets.py `
 ```powershell
 python steam\tools\patch_rg_steam.py `
   'N:\RG_Steam_Work\baseline\Redguard\RG.EXE' `
-  'N:\RG_Steam_Work\private\RG_Steam_v1.0.EXE' `
+  'N:\RG_Steam_Work\private\RG_Steam_v1.0.1.EXE' `
   --ui-targets 'N:\RG_Steam_Work\private\ui_targets_steam.json' `
-  --manifest 'N:\RG_Steam_Work\private\RG_Steam_v1.0_manifest.json'
+  --manifest 'N:\RG_Steam_Work\private\RG_Steam_v1.0.1_manifest.json'
 ```
 
 `patch_rg_steam.py` 安装 172 字节解码器到 `0x115a80`、84 字节 INI 桩到 `0x115b2c`、把代码对象
@@ -83,12 +83,12 @@ python steam\tools\patch_rg_steam.py `
 
 ```powershell
 python steam\tools\build_release_steam.py `
-  --payload-dir 'N:\RG_Steam_Work\out_payload_v1.0' `
+  --payload-dir 'N:\RG_Steam_Work\out_payload_v1.0.1' `
   --out-root 'N:\RG_Steam_Work\release' `
   --rtx-summary 'N:\DS工作区\Redguard_v1.1_最终版\final\ENGLISH.RTX.rtxp.summary.json'
 ```
 
-生成 `Redguard_CN_Steam_v1.0_20270101.zip`（含私有负载和 Steam 专用安装/卸载器）及
+生成 `Redguard_CN_Steam_v1.0.1_20270102.zip`（含私有负载和 Steam 专用安装/卸载器）及
 `manifest.json`、`SHA256SUMS.txt`。公开仓库不提交该 ZIP。
 
 ## 7. 安装/卸载
@@ -107,3 +107,13 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\uninstall_redguard_ui.
 备份目录前缀 `Redguard_Steam_CN_backup_`，安装记录 `Redguard_Steam_CN.installed.json`。
 最终包在干净副本上安装后 12/12 个目标哈希一致，卸载后 12/12 个原版哈希恢复；
 错误 `SYSTEM.INI`、错误 `RG.EXE` 与 GOG 标题均被拒绝。完整记录见 [../STATUS.md](../STATUS.md)。
+
+### 自动探测回归（v1.0.1）
+
+`redguard_ui_common.ps1` 的自动探测只把**实际存在**的目录加入 Steam 库候选；路径拼接改用
+`[System.IO.Path]::Combine`，存在性检查改用 .NET `File.Exists` / `Directory.Exists`，因此
+注册表、`libraryfolders.vdf` 或硬编码列表中不存在的盘符（如无 E: 盘时的 `E:\SteamLibrary`）
+会被安全跳过，不会在 `$ErrorActionPreference='Stop'` 下中止。回归测试需在 Windows
+PowerShell 5.1 下、缺少部分盘符的机器上以 `$ErrorActionPreference='Stop'` 执行
+`Get-RedguardGameDirs` 与不带 `-GameDir` 的 `Resolve-RedguardGameDir`，并确认能在隔离的
+仿真 Steam 库目录下返回正确的 `Redguard` 路径。完整测试记录见 [../STATUS.md](../STATUS.md)。

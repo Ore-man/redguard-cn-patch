@@ -1,6 +1,9 @@
-# Steam 软件渲染版 v1.0 验证状态
+# Steam 软件渲染版 v1.0.1 验证状态
 
-版本：**1.0**（2027-01-01）；分支：`steam版`。
+版本：**1.0.1**（2027-01-02）；分支：`steam版`。
+
+v1.0.1 仅修复安装器/卸载器的 Steam 库自动探测；游戏负载、12 个目标的补丁后哈希和
+实机运行资产与 v1.0 完全一致。v1.0 首次发布于 2027-01-01。
 
 本文件只记录可公开的哈希、补丁范围和验证结论。发布 ZIP、补丁后的二进制、字体、
 GXA、RTX 差分及任何译文均留在作者私有工作区，不进入本仓库。
@@ -70,9 +73,13 @@ Steam 手册也说明默认字幕为 OFF；[Redguard Preservation 文档](https:
 RTX 最终目标为 `ENGLISH.RTX` 283,697,346 字节，SHA-256
 `25d53e6eba413af14c98b8120bcf5c2a2e0ae676e3f4ff4d48431c2b79b6c6d9`。
 
-发布包 `Redguard_CN_Steam_v1.0_20270101.zip`：**67,292,431 字节**，SHA-256
-`02238921777315c9ffc839e6588d7ed1aa56fe59183bc2842de4ebc7fd557d0f`，共 23 个文件。
+当前发布包 `Redguard_CN_Steam_v1.0.1_20270102.zip`：**67,293,046 字节**，SHA-256
+`e0577b23f28afe29612c4b2757fc9139bdea29928c0432362a9a19e9dcdb13eb`，共 23 个文件。
 ZIP 与解压后的完整包只存放在作者私有工作区。
+
+已被取代的 v1.0 包 `Redguard_CN_Steam_v1.0_20270101.zip` 为 67,292,431 字节，SHA-256
+`02238921777315c9ffc839e6588d7ed1aa56fe59183bc2842de4ebc7fd557d0f`；其负载与 v1.0.1
+完全相同，但安装器在缺少部分盘符的机器上无法自动探测，请使用 v1.0.1。
 
 ### 标题调色板说明
 
@@ -81,22 +88,55 @@ DOSBox 0.73 下显示为黑屏；Steam 原版标题可显示。最终 Steam 标�
 `STARTUP2.GXA` 的 BPAL 字节，将中文源图量化到该调色板后重建，输出哈希
 `bd5947aa…b267`。该文件已在实机显示中文标题“红卫传”。
 
-## 4. 最终包安装、卸载与负向验证
+## 4. 安装器自动探测修复（v1.0.1）
+
+v1.0 的安装器与卸载器共用 `redguard_ui_common.ps1`。旧版 `Get-SteamLibraryRoots` 把硬编码的
+`D:\SteamLibrary`、`E:\SteamLibrary` 等路径全部加入候选，随后直接执行
+`Join-Path $lib $rel`。在缺少 D:/E: 等盘符的机器上，Windows PowerShell 5.1 会抛出
+`Cannot find drive. A drive with the name 'D' does not exist.`；由于脚本设置了
+`$ErrorActionPreference='Stop'`，自动探测立即终止，双击 `install.bat` / `uninstall.bat`
+就会失败。显式 `-GameDir` 不经过自动探测，因此可以绕过。
+
+修复内容（仅安装器/卸载器公共脚本）：
+
+- `Get-SteamLibraryRoots` 先规范化路径并以 `[System.IO.Directory]::Exists` 确认目录存在，
+  再纳入硬编码路径、注册表根与 `libraryfolders.vdf` 中的库；不存在的盘符或失效库被安全跳过。
+- 候选路径拼接改用 `[System.IO.Path]::Combine`，不再让 PowerShell 在构造候选路径时校验盘符。
+- `Resolve-RedguardInstallDir` 改用 .NET `File.Exists` / `Directory.Exists` 并捕获异常；
+  不存在的路径返回 `$null` 而不是抛错。有效 Steam 库与显式 `-GameDir` 的行为保持不变。
+- 安装器与卸载器都调用同一个 `Resolve-RedguardGameDir`；不传 `-GameDir` 时自动探测现在可安全
+  跳过缺失盘符，`-GameDir` 仍可显式指定。
+
+回归验证（Windows PowerShell 5.1，`$ErrorActionPreference='Stop'`）：
+
+- 本机无 D:/E: 盘；修复前脚本复现 `THREW: Cannot find drive. A drive with the name 'D' does not exist.`
+  （位于旧版 `Join-Path $lib $rel`）。
+- 解压最终 ZIP 得到的 `redguard_ui_common.ps1`：`Get-RedguardGameDirs` 不再抛错，找到真实
+  Steam 库 `J:\SteamLibrary\steamapps\common\The Elder Scrolls Adventures Redguard\Redguard`；
+  不带 `-GameDir` 的 `Resolve-RedguardGameDir` 返回同一路径。
+- 在隔离的仿真 Steam 库 `N:\RG_Steam_Work\auto_test_lib` 下，把库根限定为该目录、文件系统
+  盘符限定为 `N:\` 后，不带 `-GameDir` 的 `Resolve-RedguardGameDir` 自动返回
+  `...\auto_test_lib\steamapps\common\The Elder Scrolls Adventures Redguard\Redguard`。
+  这验证了安装器与卸载器共用的自动探测函数；为避免触碰真实 Steam，完整安装/卸载回归使用
+  `-GameDir` 指向隔离副本。
+
+## 5. v1.0.1 最终包安装、卸载与负向验证
 
 环境：Windows PowerShell 5.1（`powershell.exe`），游戏为从 Steam 基线复制的全新隔离副本
-`N:\RG_Steam_Work\final_test`（robocopy 排除 `SAVEGAME`），安装包由最终 ZIP 解压得到。
+`N:\RG_Steam_Work\auto_test_lib\steamapps\common\The Elder Scrolls Adventures Redguard\Redguard`
+（robocopy 排除 `SAVEGAME`），安装包由 v1.0.1 最终 ZIP 解压得到。
 
 | 项目 | 结果 |
 | --- | --- |
-| 安装 | 退出码 0；11 个负载文件 + `ENGLISH.RTX` 共 **12/12** 个目标哈希与预期完全一致 |
-| 备份 | 创建 `Redguard_Steam_CN_backup_20270101_031819`；备份内原版 `SYSTEM.INI` 为 `6dae947b…`、`RG.EXE` 为 `43450fb0…` |
-| 安装记录 | `Redguard_Steam_CN.installed.json` 已生成 |
+| 安装（显式 `-GameDir` 指向隔离副本） | 退出码 0；11 个负载文件 + `ENGLISH.RTX` 共 **12/12** 个目标哈希与预期完全一致 |
+| 备份 | 创建 `Redguard_Steam_CN_backup_20270102_230309`；备份内原版 `SYSTEM.INI` 为 `6dae947b…`、`RG.EXE` 为 `43450fb0…` |
+| 安装记录 | `Redguard_Steam_CN.installed.json` 已生成，版本为 `1.0.1`，记录同一备份目录 |
 | 卸载 | 退出码 0；**12/12** 个目标恢复为原版大小与哈希（含 `SYSTEM.INI` 回到 `6dae947b…`）；安装记录移除，备份保留 |
 | 负向：`SYSTEM.INI` 改为 `d4b6ea79…`（同大小、错哈希） | 退出码 1，提示“原版文件哈希/大小不受支持：SYSTEM.INI”；未创建备份，未写入任何文件 |
 | 负向：`RG.EXE` 翻转一个字节（同大小） | 退出码 1，提示 RG.EXE 不受支持；未创建备份或安装记录 |
 | 负向：`STARTUP2.GXA` 换成 GOG 最终标题 `c5f2509a…` | 退出码 1，提示原版文件不受支持；未写入，文件保持被拒时的哈希 |
 
-## 5. 实机运行验证范围
+## 6. 实机运行验证范围
 
 实机环境为 Steam 自带的 DOSBox 0.73，运行打过补丁的隔离测试副本（游戏文件未改动真实
 Steam 目录）：
@@ -118,7 +158,7 @@ Steam 目录）：
   中文字幕或游戏内文字画面。因此本版本应表述为“中文标题与主菜单实机验证通过；字幕与
   游戏内文字完成构建一致性与静态验证，画面级验证未完成”，而不是“全流程实机验证通过”。
 
-## 6. 安全边界
+## 7. 安全边界
 
 - 真实 Steam 目录与真实 GOG 目录只做了读取/哈希校验，未写入、未替换、未删除任何文件。
 - 所有安装、卸载与运行测试都在 `N:\RG_Steam_Work` 下的隔离副本进行，副本均排除
